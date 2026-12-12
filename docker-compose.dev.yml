@@ -1,0 +1,60 @@
+# DEVELOPMENT конфигурация: локална MongoDB + API (hot reload) + Vite dev server.
+#   docker compose -f docker-compose.dev.yml up
+# Сайт: http://localhost:5173   API: http://localhost:5000/api/v1   Swagger: http://localhost:5000/api/docs
+name: business-studio-dev
+
+services:
+  mongo:
+    image: mongo:8
+    ports:
+      - '127.0.0.1:27017:27017'
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ['CMD', 'mongosh', '--quiet', '--eval', 'db.adminCommand("ping").ok']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  deps:
+    image: node:26-slim
+    working_dir: /app
+    volumes:
+      - .:/app
+    command: npm ci --no-audit --no-fund
+
+  server:
+    image: node:26-slim
+    working_dir: /app
+    volumes:
+      - .:/app
+    env_file:
+      - path: server/.env
+        required: false
+    environment:
+      NODE_ENV: development
+      MONGODB_URI: mongodb://mongo:27017/business-studio
+      APP_URL: http://localhost:5173
+      TRUST_PROXY: 0
+    command: npm run dev -w server
+    ports:
+      - '5000:5000'
+    depends_on:
+      mongo: { condition: service_healthy }
+      deps: { condition: service_completed_successfully }
+
+  client:
+    image: node:26-slim
+    working_dir: /app/client
+    volumes:
+      - .:/app
+    environment:
+      VITE_DEV_API_PROXY: http://server:5000
+    command: npx vite --host 0.0.0.0
+    ports:
+      - '5173:5173'
+    depends_on:
+      deps: { condition: service_completed_successfully }
+
+volumes:
+  mongo-data:

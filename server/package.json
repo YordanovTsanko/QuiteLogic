@@ -1,0 +1,55 @@
+{
+  "name": "@business-studio/server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "dist/server.js",
+  "engines": {
+    "node": ">=22.22.0"
+  },
+  "scripts": {
+    "dev": "tsx watch --env-file-if-exists=.env src/server.ts",
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node --env-file-if-exists=.env dist/server.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run --project unit",
+    "test:integration": "vitest run --project integration",
+    "test:all": "vitest run",
+    "setup:admin": "tsx --env-file-if-exists=.env src/seeders/setup-admin.ts",
+    "seed": "tsx --env-file-if-exists=.env src/seeders/seed-content.ts",
+    "backup": "tsx --env-file-if-exists=.env src/jobs/backup-cli.ts",
+    "setup:admin:prod": "node --env-file-if-exists=.env dist/seeders/setup-admin.js",
+    "seed:prod": "node --env-file-if-exists=.env dist/seeders/seed-content.js",
+    "backup:prod": "node --env-file-if-exists=.env dist/jobs/backup-cli.js"
+  },
+  "dependencies": {
+    "argon2": "0.45.2",
+    "compression": "1.8.2",
+    "cookie-parser": "1.4.7",
+    "cors": "2.8.6",
+    "express": "5.3.0",
+    "express-rate-limit": "8.7.5",
+    "helmet": "8.3.0",
+    "mongoose": "9.13.2",
+    "nodemailer": "10.6.3",
+    "pino": "10.4.0",
+    "pino-http": "11.0.0",
+    "swagger-ui-express": "5.0.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/compression": "1.8.1",
+    "@types/cookie-parser": "1.4.10",
+    "@types/cors": "2.8.19",
+    "@types/express": "5.0.6",
+    "@types/nodemailer": "8.0.2",
+    "@types/supertest": "7.2.1",
+    "@types/swagger-ui-express": "4.1.8",
+    "@vitest/coverage-v8": "5.1.2",
+    "mongodb-memory-server": "11.4.0",
+    "pino-pretty": "13.2.0",
+    "supertest": "7.3.2",
+    "tsx": "4.23.15",
+    "vitest": "5.1.2"
+  }
+}

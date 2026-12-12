@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600" font-family="Manrope, 'Segoe UI', Roboto, Arial, sans-serif" >
+  <defs>
+    <linearGradient id="gPB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7C3AED"/><stop offset="1" stop-color="#3B82F6"/></linearGradient>
+    <linearGradient id="gVM" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8B5CF6"/><stop offset="1" stop-color="#E879F9"/></linearGradient>
+    <linearGradient id="gBC" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3B82F6"/><stop offset="1" stop-color="#22D3EE"/></linearGradient>
+    <linearGradient id="gArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8B5CF6" stop-opacity=".45"/><stop offset="1" stop-color="#8B5CF6" stop-opacity="0"/></linearGradient>
+    <linearGradient id="gAreaB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22D3EE" stop-opacity=".35"/><stop offset="1" stop-color="#22D3EE" stop-opacity="0"/></linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#8B5CF6" stop-opacity=".55"/><stop offset="1" stop-color="#8B5CF6" stop-opacity="0"/></radialGradient>
+    <radialGradient id="glowB" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#3B82F6" stop-opacity=".5"/><stop offset="1" stop-color="#3B82F6" stop-opacity="0"/></radialGradient>
+    <radialGradient id="glowM" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#E879F9" stop-opacity=".4"/><stop offset="1" stop-color="#E879F9" stop-opacity="0"/></radialGradient>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#140F33"/><stop offset=".55" stop-color="#110E26"/><stop offset="1" stop-color="#0A0918"/></linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#ffffff" stroke-opacity=".04"/></pattern>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="18" stdDeviation="22" flood-color="#000" flood-opacity=".45"/></filter>
+  </defs>
+  <rect width="800" height="600" fill="url(#bgGrad)"/>
+  <rect width="800" height="600" fill="url(#grid)"/>
+  <circle cx="120" cy="60" r="304" fill="url(#glow)"/>
+  <circle cx="760" cy="570" r="272" fill="url(#glowB)"/>
+  <circle cx="640" cy="30" r="160" fill="url(#glowM)"/><g filter="url(#shadow)"><rect x="150" y="120" width="500" height="360" rx="22" fill="#1E1948" stroke="#2E2766" /></g><text x="190" y="180" font-size="18" font-weight="800" fill="#EDEBFA" text-anchor="start">Състояние на системата</text><rect x="190" y="206" width="420" height="48" rx="12" fill="#110E26" stroke="#2E2766" /><text x="212" y="236" font-size="14" font-weight="600" fill="#EDEBFA" text-anchor="start">Сървър</text><circle cx="586" cy="230" r="9" fill="#34D399"/><rect x="190" y="268" width="420" height="48" rx="12" fill="#110E26" stroke="#2E2766" /><text x="212" y="298" font-size="14" font-weight="600" fill="#EDEBFA" text-anchor="start">База данни</text><circle cx="586" cy="292" r="9" fill="#34D399"/><rect x="190" y="330" width="420" height="48" rx="12" fill="#110E26" stroke="#2E2766" /><text x="212" y="360" font-size="14" font-weight="600" fill="#EDEBFA" text-anchor="start">Сигурност</text><circle cx="586" cy="354" r="9" fill="#34D399"/><rect x="190" y="392" width="420" height="48" rx="12" fill="#110E26" stroke="#2E2766" /><text x="212" y="422" font-size="14" font-weight="600" fill="#EDEBFA" text-anchor="start">Резервни копия</text><circle cx="586" cy="416" r="9" fill="#34D399"/><circle cx="620" cy="140" r="44" fill="url(#gPB)"/><path d="M600 140l14 14 26-28" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>

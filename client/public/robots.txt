@@ -1,0 +1,7 @@
+# Статичен fallback за development. В production /robots.txt се генерира от сървъра
+# с правилния адрес на sitemap (APP_URL).
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /api/
+Disallow: /request-success

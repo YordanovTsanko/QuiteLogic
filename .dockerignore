@@ -1,0 +1,17 @@
+**/node_modules
+**/dist
+**/coverage
+**/.env
+**/.env.*
+!**/.env.example
+.git
+.github
+e2e/test-results
+e2e/report
+e2e/screenshots
+deploy/certbot
+server/backups
+*.zip
+*.log
+.DS_Store
+**/dist-server
