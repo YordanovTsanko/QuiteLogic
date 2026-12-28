@@ -26,7 +26,7 @@ export default function ServicesPage() {
         lead="Изработка на уебсайтове, онлайн магазини, уеб приложения и бизнес системи — от анализа до поддръжката след публикуване."
       />
 
-      <section className="pb-12" aria-label="Списък с услуги">
+      <section className="section" aria-label="Списък с услуги">
         <div className="container-page">
           {isLoading && <CardSkeleton count={4} className="lg:grid-cols-2" />}
           {isError && <ErrorState onRetry={() => void refetch()} />}

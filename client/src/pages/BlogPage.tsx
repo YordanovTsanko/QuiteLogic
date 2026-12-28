@@ -37,7 +37,7 @@ export default function BlogPage() {
         }
         lead="Съвети за планиране, изработка и развитие на уебсайтове, онлайн магазини и системи за бизнеса."
       />
-      <section className="pb-8" aria-labelledby="posts-heading">
+      <section className="section" aria-labelledby="posts-heading">
         <div className="container-page">
           <h2 id="posts-heading" className="sr-only">
             Статии
@@ -86,7 +86,7 @@ export default function BlogPage() {
 
           <AdSlot placement="blog_list" />
 
-          {data && (
+          {data && data.pages > 1 && (
             <div className="mt-10">
               <Pagination page={data.page} pages={data.pages} onChange={(p) => go({ page: p })} />
             </div>

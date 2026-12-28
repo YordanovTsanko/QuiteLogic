@@ -53,7 +53,7 @@ export function PageHero({
   aside?: ReactNode;
 }) {
   return (
-    <section className="relative mb-10 overflow-hidden pt-32 pb-16 sm:mb-14 sm:pt-40 sm:pb-20">
+    <section className="relative overflow-hidden pt-(--page-top) pb-(--section-half)">
       <Backdrop
         variant="hero"
         className="opacity-80 [mask-image:linear-gradient(to_bottom,#000_55%,transparent)]"

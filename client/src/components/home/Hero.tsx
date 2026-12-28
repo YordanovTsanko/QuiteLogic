@@ -1,37 +1,16 @@
-import { m, useMotionValue, useReducedMotion, useSpring, useTransform } from 'motion/react';
+import { m } from 'motion/react';
 import { ArrowRight, Check, Sparkles } from 'lucide-react';
-import type { PointerEvent } from 'react';
 import { Backdrop } from '@/components/effects/Backdrop';
+import { HeroDashboard } from '@/components/home/HeroDashboard';
 import { ButtonLink } from '@/components/ui/Button';
-import { SmartImage } from '@/components/ui/misc';
-import { media } from '@/config/media';
 import { sendEvent } from '@/services/analytics';
 
 const ease = [0.16, 1, 0.3, 1] as const;
 
 export function Hero() {
-  const reduced = useReducedMotion();
-  const mx = useMotionValue(0);
-  const my = useMotionValue(0);
-  const sx = useSpring(mx, { stiffness: 80, damping: 20 });
-  const sy = useSpring(my, { stiffness: 80, damping: 20 });
-  const rotY = useTransform(sx, [-0.5, 0.5], [-6, 6]);
-  const rotX = useTransform(sy, [-0.5, 0.5], [5, -5]);
-  const chipX = useTransform(sx, [-0.5, 0.5], [-18, 18]);
-  const chipY = useTransform(sy, [-0.5, 0.5], [-14, 14]);
-  const chipXr = useTransform(chipX, (v) => -v);
-  const chipYr = useTransform(chipY, (v) => -v);
-
-  const onMove = (e: PointerEvent<HTMLDivElement>) => {
-    if (reduced || e.pointerType !== 'mouse') return;
-    const r = e.currentTarget.getBoundingClientRect();
-    mx.set((e.clientX - r.left) / r.width - 0.5);
-    my.set((e.clientY - r.top) / r.height - 0.5);
-  };
-
   return (
     <section
-      className="relative overflow-hidden pt-28 pb-20 sm:pt-36 lg:pt-40 lg:pb-28"
+      className="relative overflow-hidden pt-(--page-top) pb-(--section-half)"
       aria-labelledby="hero-title"
     >
       <Backdrop variant="hero" />
@@ -110,62 +89,13 @@ export function Hero() {
           </ul>
         </div>
 
-        <m.div
-          className="animate-fade-up relative [animation-delay:200ms] [perspective:1400px]"
-          onPointerMove={onMove}
-          onPointerLeave={() => {
-            mx.set(0);
-            my.set(0);
-          }}
-        >
+        <div className="animate-fade-up relative [animation-delay:200ms]">
           <div
             className="absolute inset-[8%] -z-10 rounded-full bg-[radial-gradient(circle,rgba(139,92,246,.55),transparent_65%)] blur-3xl"
             aria-hidden
           />
-          <m.div
-            style={reduced ? undefined : { rotateX: rotX, rotateY: rotY }}
-            className="[transform-style:preserve-3d]"
-          >
-            <SmartImage
-              src={media.hero.dashboard}
-              alt="Визуализация на административно табло с графики и статистики"
-              priority
-              width={1400}
-              height={980}
-              className="h-auto w-full scale-[1.12] drop-shadow-[0_30px_60px_rgba(0,0,0,.55)] lg:scale-[1.18]"
-            />
-          </m.div>
-
-          <m.div
-            style={reduced ? undefined : { x: chipX, y: chipY }}
-            className="glass absolute -bottom-6 -left-2 hidden items-center gap-3 rounded-2xl bg-ink-800/80 px-4 py-3 shadow-glow sm:flex lg:-left-10"
-            aria-hidden
-          >
-            <span className="grid size-9 place-items-center rounded-xl bg-gradient-to-br from-success/70 to-cyan/60 text-white">
-              <Check className="size-4" strokeWidth={3} />
-            </span>
-            <span className="text-sm">
-              <span className="block font-bold text-fg">Тестове: преминали</span>
-              <span className="text-xs text-fg-dim">Готово за публикуване</span>
-            </span>
-          </m.div>
-          <m.div
-            style={reduced ? undefined : { x: chipXr, y: chipYr }}
-            className="glass absolute -top-6 left-6 hidden rounded-2xl bg-ink-800/80 px-4 py-3 shadow-glow sm:block lg:left-2"
-            aria-hidden
-          >
-            <span className="block text-xs font-semibold text-fg-dim">Скорост на зареждане</span>
-            <span className="mt-1 flex items-end gap-1">
-              {[40, 60, 50, 75, 68, 90].map((h, i) => (
-                <span
-                  key={i}
-                  className="w-2 rounded-sm bg-gradient-to-t from-brand to-magenta"
-                  style={{ height: `${h * 0.28}px` }}
-                />
-              ))}
-            </span>
-          </m.div>
-        </m.div>
+          <HeroDashboard className="lg:-mr-10 lg:-ml-4 2xl:-mr-20" />
+        </div>
       </div>
     </section>
   );

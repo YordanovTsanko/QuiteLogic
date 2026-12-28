@@ -31,7 +31,7 @@ export default function ProjectsPage() {
         lead="Уебсайтове, онлайн магазини, бизнес системи и мобилни приложения. Примерните проекти показват типа решения, които изграждаме."
       />
 
-      <section className="pb-8" aria-labelledby="projects-heading">
+      <section className="section" aria-labelledby="projects-heading">
         <div className="container-page">
           <h2 id="projects-heading" className="sr-only">
             Списък с проекти

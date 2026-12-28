@@ -12,7 +12,7 @@ function LegalLayout({ title, lead, children }: { title: string; lead: string; c
   return (
     <>
       <PageHero crumbs={[{ label: title }]} title={title} lead={lead} />
-      <section className="pb-8">
+      <section className="section">
         <div className="container-page max-w-3xl">
           <div
             role="note"

@@ -1,5 +1,6 @@
 @import 'tailwindcss';
 @import '@fontsource-variable/manrope';
+@import './service-visuals.css';
 
 /* Резервен шрифт с метрики, близки до Manrope — минимизира разместването (CLS) при зареждане на шрифта. */
 @font-face {
@@ -128,6 +129,14 @@
 
 /* ================================ База ================================ */
 @layer base {
+  :root {
+    /* Единственото място, от което се управлява разстоянието между секциите в целия сайт. */
+    --section-gap: clamp(3rem, 5.5vw, 5rem);
+    --section-half: calc(var(--section-gap) / 2);
+    /* Отстъп на първия елемент от горния ръб (фиксираното меню + въздух) — еднакъв на всички страници. */
+    --page-top: clamp(6.25rem, 5.5rem + 2vw, 7.25rem);
+  }
+
   button:not(:disabled),
   [role='button']:not([aria-disabled='true']),
   [role='option']:not([aria-disabled='true']),
@@ -197,9 +206,11 @@
     padding-inline: clamp(1rem, 4vw, 2rem);
   }
 
+  /* Всяка секция носи половината от --section-gap отгоре и отдолу, така че разстоянието
+     между две съседни секции (и до футъра) е винаги точно --section-gap. */
   .section {
     position: relative;
-    padding-block: clamp(4rem, 9vw, 7.5rem);
+    padding-block: var(--section-half);
   }
 
   .eyebrow {

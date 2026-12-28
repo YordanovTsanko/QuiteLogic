@@ -54,7 +54,7 @@ export function Logo({
       )}
       aria-label={`${name} — начало`}
     >
-      <LogoMark className="size-9 shrink-0 transition-transform duration-500 group-hover:rotate-[-8deg] group-hover:scale-105" />
+      <LogoMark className="size-9 shrink-0 transition-transform duration-500 group-hover:scale-105" />
       {!compact && <span className="max-w-[11rem] truncate text-lg sm:max-w-none">{name}</span>}
     </Link>
   );

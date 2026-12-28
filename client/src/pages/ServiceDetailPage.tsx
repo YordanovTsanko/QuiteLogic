@@ -75,7 +75,7 @@ export default function ServiceDetailPage() {
         </div>
       </PageHero>
 
-      <section className="pb-8">
+      <section className="section">
         <div className="container-page grid gap-12 lg:grid-cols-[1.4fr_1fr]">
           <Reveal>
             <Suspense fallback={<Skeleton className="h-96" />}>
@@ -129,6 +129,9 @@ export default function ServiceDetailPage() {
                     </li>
                   ))}
                 </ul>
+                <p className="mt-4 text-sm leading-relaxed text-fg-muted">
+                  Това са основните технологии. Работим и с други, както и по ваши изисквания към кода.
+                </p>
               </Reveal>
             )}
           </aside>
@@ -136,7 +139,7 @@ export default function ServiceDetailPage() {
       </section>
 
       {data.faq.length > 0 && (
-        <section className="section pb-0" aria-labelledby="svc-faq">
+        <section className="section" aria-labelledby="svc-faq">
           <div className="container-page max-w-4xl">
             <h2 id="svc-faq" className="h-section text-center">
               Въпроси за <span className="text-gradient">{data.title.toLowerCase()}</span>
@@ -155,7 +158,7 @@ export default function ServiceDetailPage() {
       )}
 
       {data.related && data.related.length > 0 && (
-        <section className="section pb-0" aria-labelledby="related-services">
+        <section className="section" aria-labelledby="related-services">
           <div className="container-page">
             <div className="flex items-end justify-between gap-4">
               <h2 id="related-services" className="text-2xl font-extrabold sm:text-3xl">

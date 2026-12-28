@@ -1,23 +1,16 @@
 import { useQuery } from '@tanstack/react-query';
 import { m } from 'motion/react';
-import { ArrowRight, ArrowUpRight } from 'lucide-react';
-import { Link } from 'react-router';
-import { ProjectCard, ServiceCard } from '@/components/content/cards';
+import { ArrowRight, Check } from 'lucide-react';
+import { ProjectCard } from '@/components/content/cards';
 import { Backdrop } from '@/components/effects/Backdrop';
 import { GlowField } from '@/components/effects/GlowField';
+import { PromoCard } from '@/components/home/PromoCard';
+import { ServicesBento } from '@/components/home/ServicesBento';
 import { Accordion } from '@/components/ui/Accordion';
 import { ButtonLink } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
-import {
-  CardSkeleton,
-  EmptyState,
-  ErrorState,
-  Reveal,
-  SectionHeading,
-  Skeleton,
-  SmartImage,
-} from '@/components/ui/misc';
-import { serviceImage, technologies } from '@/config/media';
+import { CardSkeleton, EmptyState, ErrorState, Reveal, SectionHeading, Skeleton } from '@/components/ui/misc';
+import { technologies } from '@/config/media';
 import { processSteps, whyUs } from '@/config/site';
 import { sendEvent } from '@/services/analytics';
 import { publicQueries } from '@/services/public';
@@ -26,8 +19,7 @@ import { cn } from '@/utils/cn';
 /* ===================== Какво разработваме (bento) ===================== */
 export function ServicesSection() {
   const { data, isLoading, isError, refetch } = useQuery(publicQueries.services());
-  const services = (data ?? []).slice(0, 8);
-  const [first, ...rest] = services;
+  const services = data ?? [];
 
   return (
     <section className="section" aria-labelledby="services-title">
@@ -50,84 +42,21 @@ export function ServicesSection() {
           </Reveal>
         </div>
 
-        {isLoading && <CardSkeleton count={4} className="mt-14 lg:grid-cols-4" />}
+        {isLoading && <CardSkeleton count={4} className="mt-10 lg:grid-cols-4" />}
         {isError && (
-          <div className="mt-14">
+          <div className="mt-10">
             <ErrorState onRetry={() => void refetch()} />
           </div>
         )}
         {!isLoading && !isError && services.length === 0 && (
           <EmptyState
-            className="mt-14"
+            className="mt-10"
             title="Няма публикувани услуги"
             text="Добавете услуги от административния панел."
           />
         )}
 
-        {first && (
-          <div className="mt-14 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
-            <Reveal className="md:col-span-2 lg:row-span-2">
-              <Link
-                to={`/services/${first.slug}`}
-                onClick={() => sendEvent('service_open', first.slug)}
-                className="group relative flex h-full min-h-[22rem] flex-col justify-end overflow-hidden rounded-3xl border border-white/[0.07] bg-ink-800 p-7 transition-all duration-500 hover:border-brand/40 hover:shadow-glow sm:p-9"
-              >
-                <SmartImage
-                  src={serviceImage(first.slug, first.image)}
-                  alt=""
-                  className="absolute inset-0 size-full object-cover opacity-70 transition-all duration-[1.2s] group-hover:scale-105 group-hover:opacity-90"
-                />
-                <div
-                  className="absolute inset-0 bg-gradient-to-t from-ink-900 via-ink-900/70 to-transparent"
-                  aria-hidden
-                />
-                <div className="relative">
-                  <span className="grid size-14 place-items-center rounded-2xl bg-gradient-to-br from-brand to-electric text-white shadow-glow">
-                    <Icon name={first.icon} className="size-6" />
-                  </span>
-                  <h3 className="mt-6 text-2xl font-extrabold sm:text-3xl">{first.title}</h3>
-                  <p className="mt-3 max-w-lg text-fg-muted">{first.shortDescription}</p>
-                  <span className="mt-6 inline-flex items-center gap-1.5 font-bold">
-                    Научете повече{' '}
-                    <ArrowUpRight
-                      className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                      aria-hidden
-                    />
-                  </span>
-                </div>
-              </Link>
-            </Reveal>
-            {rest.map((s, i) => (
-              <Reveal key={s._id} delay={0.05 * (i % 4)}>
-                <ServiceCard service={s} index={i + 1} />
-              </Reveal>
-            ))}
-            {rest.length % 2 === 1 && (
-              <Reveal delay={0.1}>
-                <Link
-                  to="/services"
-                  className="group relative flex h-full min-h-56 flex-col justify-between overflow-hidden rounded-3xl border border-brand/30 bg-gradient-to-br from-brand/25 via-ink-800 to-electric/20 p-6 transition-all duration-500 hover:-translate-y-1.5 hover:shadow-glow sm:p-7"
-                >
-                  <span className="text-sm font-bold tracking-wider text-fg-dim uppercase">
-                    Още направления
-                  </span>
-                  <span>
-                    <span className="block text-xl font-extrabold">
-                      Системи за резервации, административни панели и още
-                    </span>
-                    <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-bold">
-                      Всички услуги{' '}
-                      <ArrowRight
-                        className="size-4 transition-transform group-hover:translate-x-1"
-                        aria-hidden
-                      />
-                    </span>
-                  </span>
-                </Link>
-              </Reveal>
-            )}
-          </div>
-        )}
+        {services.length > 0 && <ServicesBento services={services} />}
       </div>
     </section>
   );
@@ -156,22 +85,22 @@ export function ProjectsSection() {
           lead="Разгледайте типовете проекти, които изграждаме — от онлайн магазини до системи за управление на процеси."
         />
 
-        {isLoading && <CardSkeleton count={3} className="mt-14" />}
+        {isLoading && <CardSkeleton count={3} className="mt-10" />}
         {isError && (
-          <div className="mt-14">
+          <div className="mt-10">
             <ErrorState onRetry={() => void refetch()} />
           </div>
         )}
         {!isLoading && !isError && projects.length === 0 && (
           <EmptyState
-            className="mt-14"
+            className="mt-10"
             title="Скоро тук ще има проекти"
             text="Добавете проекти от административния панел."
           />
         )}
 
         {projects.length > 0 && (
-          <div className="mt-14 grid gap-6 md:grid-cols-2 lg:grid-cols-6">
+          <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-6">
             {projects.map((p, i) => (
               <Reveal
                 key={p._id}
@@ -184,7 +113,7 @@ export function ProjectsSection() {
           </div>
         )}
 
-        <Reveal className="mt-12 flex justify-center">
+        <Reveal className="mt-10 flex justify-center">
           <ButtonLink
             to="/projects"
             variant="secondary"
@@ -216,20 +145,13 @@ export function WhyUsSection() {
             lead="Не обещаваме магии и не измисляме цифри. Обещаваме внимателен анализ, качествено изпълнение и партньор, който остава до вас."
           />
           <Reveal delay={0.1}>
-            <GlowField className="mt-10 overflow-hidden rounded-3xl border border-white/[0.08] bg-ink-800/70 p-7">
-              <p className="text-sm font-bold tracking-wider text-fg-dim uppercase">Принципът ни</p>
-              <p className="mt-3 text-xl leading-snug font-extrabold sm:text-2xl">
-                „Технологията е средство. Целта е бизнесът ви да работи по-лесно.“
-              </p>
-              <ButtonLink
-                to="/about"
-                variant="ghost"
-                className="mt-6 -ml-3"
-                iconRight={<ArrowRight className="size-4" />}
-              >
-                Повече за нас
-              </ButtonLink>
-            </GlowField>
+            <PromoCard
+              className="mt-10"
+              label="Принципът ни"
+              text="„Технологията е средство. Целта е бизнесът ви да работи по-лесно.“"
+              to="/about"
+              cta="Повече за нас"
+            />
           </Reveal>
         </div>
 
@@ -248,21 +170,17 @@ export function WhyUsSection() {
             </Reveal>
           ))}
           <Reveal as="li" delay={0.35}>
-            <Link
+            <PromoCard
+              label="Следваща стъпка"
+              text={
+                <>
+                  Можем да започнем веднага — <br className="hidden sm:block" />
+                  разкажете ни идеята си
+                </>
+              }
               to="/contact"
-              className="group flex h-full min-h-48 flex-col justify-between rounded-3xl border border-brand/30 bg-gradient-to-br from-brand/30 via-ink-800 to-electric/20 p-6 transition-all duration-500 hover:-translate-y-1 hover:shadow-glow"
-            >
-              <span className="text-sm font-bold tracking-wider text-fg-dim uppercase">Следваща стъпка</span>
-              <span>
-                <span className="block text-lg font-extrabold">
-                  Започнете от стъпка 01 — разкажете ни идеята си
-                </span>
-                <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold">
-                  Изпрати запитване{' '}
-                  <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden />
-                </span>
-              </span>
-            </Link>
+              cta="Изпрати запитване"
+            />
           </Reveal>
         </ol>
       </div>
@@ -288,7 +206,7 @@ export function ProcessSection({ compact = false }: { compact?: boolean }) {
             lead="Прозрачен процес с ясни етапи и резултати — винаги знаете какво се случва и какво следва."
           />
         )}
-        <ol className={cn('relative grid gap-5 sm:grid-cols-2 lg:grid-cols-4', !compact && 'mt-16')}>
+        <ol className={cn('relative grid gap-5 sm:grid-cols-2 lg:grid-cols-4', !compact && 'mt-10')}>
           {processSteps.map((step, i) => (
             <Reveal as="li" key={step.title} delay={0.05 * i}>
               <div className="relative h-full rounded-3xl border border-white/[0.07] bg-ink-800/60 p-6">
@@ -301,21 +219,14 @@ export function ProcessSection({ compact = false }: { compact?: boolean }) {
             </Reveal>
           ))}
           <Reveal as="li" delay={0.35}>
-            <Link
+            <PromoCard
+              compact
+              className="h-full"
+              label="Следваща стъпка"
+              text="Можем да започнем веднага — разкажете ни идеята си"
               to="/contact"
-              className="group flex h-full min-h-48 flex-col justify-between rounded-3xl border border-brand/30 bg-gradient-to-br from-brand/30 via-ink-800 to-electric/20 p-6 transition-all duration-500 hover:-translate-y-1 hover:shadow-glow"
-            >
-              <span className="text-sm font-bold tracking-wider text-fg-dim uppercase">Следваща стъпка</span>
-              <span>
-                <span className="block text-lg font-extrabold">
-                  Започнете от стъпка 01 — разкажете ни идеята си
-                </span>
-                <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold">
-                  Изпрати запитване{' '}
-                  <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden />
-                </span>
-              </span>
-            </Link>
+              cta="Изпрати запитване"
+            />
           </Reveal>
         </ol>
       </div>
@@ -324,20 +235,40 @@ export function ProcessSection({ compact = false }: { compact?: boolean }) {
 }
 
 /* ============================ Технологии ============================ */
+const techNotes = [
+  'Работим и с други езици, платформи и бази данни, когато проектът го изисква.',
+  'Имате изисквания към кода? Съобразяваме се с вашите технологии, стандарти и съществуваща система.',
+];
+
 export function TechSection() {
   return (
     <section className="section" aria-labelledby="tech-title">
       <div className="container-page grid items-center gap-14 lg:grid-cols-[0.8fr_1.2fr]">
-        <SectionHeading
-          id="tech-title"
-          eyebrow="Технологии"
-          title={
-            <>
-              Модерен стек, <span className="text-gradient">избран с причина</span>
-            </>
-          }
-          lead="Използваме стабилни, широко поддържани технологии. Конкретният избор винаги зависи от проекта — не от модата."
-        />
+        <div>
+          <SectionHeading
+            id="tech-title"
+            eyebrow="Технологии"
+            title={
+              <>
+                Модерен стек, <span className="text-gradient">избран с причина</span>
+              </>
+            }
+            lead="Използваме стабилни, широко поддържани технологии. Конкретният избор винаги зависи от проекта — не от модата."
+          />
+          <Reveal delay={0.1}>
+            <div className="mt-8 rounded-3xl border border-brand/25 bg-brand/[0.07] p-6">
+              <h3 className="font-extrabold">Това са основните ни технологии, но не единствените</h3>
+              <ul className="mt-4 space-y-3 text-sm leading-relaxed text-fg-muted">
+                {techNotes.map((note) => (
+                  <li key={note} className="flex gap-3">
+                    <Check className="mt-1 size-4 shrink-0 text-success" strokeWidth={3} aria-hidden />
+                    {note}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </Reveal>
+        </div>
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           {technologies.map((t, i) => (
             <Reveal as="li" key={t.name} delay={0.03 * i}>
@@ -407,7 +338,7 @@ export function FaqSection() {
 /* ============================ Финален CTA ============================ */
 export function FinalCta() {
   return (
-    <section className="section pb-0" aria-labelledby="cta-title">
+    <section className="section" aria-labelledby="cta-title">
       <div className="container-page">
         <Reveal>
           <GlowField className="border-animated relative overflow-hidden rounded-[2rem] px-6 py-16 text-center sm:px-12 sm:py-24">

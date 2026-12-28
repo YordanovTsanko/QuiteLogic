@@ -1,6 +1,7 @@
-import { ArrowUpRight, Clock, Mail, MapPin, Phone } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Clock, Mail, MapPin, Phone } from 'lucide-react';
 import { Link } from 'react-router';
 import { useSiteSettings } from '@/app/providers';
+import { ButtonLink } from '@/components/ui/Button';
 import { legalNav, mainNav } from '@/config/site';
 import { sendEvent } from '@/services/analytics';
 import { openCookieSettings } from '@/services/consent';
@@ -24,7 +25,7 @@ export function Footer() {
 
   return (
     <footer
-      className="relative mt-24 overflow-hidden border-t border-white/[0.06] bg-ink-950"
+      className="relative mt-(--section-half) overflow-hidden border-t border-white/[0.06] bg-ink-950"
       aria-labelledby="footer-heading"
     >
       <h2 id="footer-heading" className="sr-only">
@@ -34,7 +35,7 @@ export function Footer() {
         className="pointer-events-none absolute -top-40 left-1/2 h-80 w-[60rem] -translate-x-1/2 rounded-full bg-brand/15 blur-[120px]"
         aria-hidden
       />
-      <div className="container-page relative grid gap-12 py-16 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1.2fr_1.2fr]">
+      <div className="container-page relative grid gap-12 py-12 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1.2fr_1.2fr]">
         <div>
           <Logo />
           <p className="mt-5 max-w-sm text-sm leading-relaxed text-fg-muted">{company?.description}</p>
@@ -125,9 +126,16 @@ export function Footer() {
             )}
             {!company?.email && !company?.phone && (
               <li>
-                <Link to="/contact" className="font-bold text-fg hover:text-magenta">
-                  Изпратете запитване →
-                </Link>
+                <ButtonLink
+                  to="/contact"
+                  size="sm"
+                  iconRight={
+                    <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+                  }
+                  onClick={() => sendEvent('cta_click', 'footer')}
+                >
+                  Изпратете запитване
+                </ButtonLink>
               </li>
             )}
           </ul>

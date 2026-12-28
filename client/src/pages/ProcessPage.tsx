@@ -31,7 +31,7 @@ export default function ProcessPage() {
         }
         lead="Седем ясни етапа с конкретни резултати. Винаги знаете на какъв етап е проектът и какво следва."
       />
-      <section className="pb-8" aria-label="Етапи">
+      <section className="section" aria-label="Етапи">
         <div className="container-page max-w-5xl">
           <ol className="relative space-y-6 before:absolute before:top-4 before:bottom-4 before:left-7 before:w-px before:bg-gradient-to-b before:from-brand before:via-magenta before:to-electric sm:before:left-9">
             {processSteps.map((step, i) => (

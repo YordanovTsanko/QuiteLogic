@@ -49,8 +49,8 @@ export default function ContactPage() {
         }
         lead="Попълнете формата и ще се свържем с вас в рамките на работния ден. Не е нужна регистрация или техническо задание."
       />
-      <section className="pb-8">
-        <div className="container-page space-y-10">
+      <section className="section">
+        <div className="container-page space-y-(--section-gap)">
           <Reveal className="rounded-[2rem] border border-white/[0.08] bg-ink-800/70 p-5 shadow-card sm:p-9 lg:p-12">
             <h2 className="text-2xl font-extrabold sm:text-3xl">Изпратете запитване</h2>
             <p className="mt-2 mb-8 text-fg-muted">Полетата със * са задължителни.</p>

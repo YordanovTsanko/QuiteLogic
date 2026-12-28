@@ -4,6 +4,7 @@ import { blogSeed } from './data/blog.js';
 import { faqSeed } from './data/faq.js';
 import { blogCategoriesSeed, projectCategoriesSeed, projectsSeed } from './data/projects.js';
 import { servicesSeed } from './data/services.js';
+import { textUpdates } from './data/text-updates.js';
 
 /**
  * Зарежда началното съдържание само в празни колекции — никога не презаписва редакции,
@@ -76,4 +77,22 @@ export async function seedContentIfEmpty(force = false): Promise<Record<string, 
 
   if (Object.keys(result).length) logger.info(result, 'Начално съдържание: заредено');
   return result;
+}
+
+/**
+ * Обновява непроменените начални текстове във вече попълнена база (виж data/text-updates.ts).
+ * Безопасно при всяко стартиране: ако текстът е редактиран или вече е сменен, не прави нищо.
+ */
+export async function applyTextUpdates(): Promise<number> {
+  let updated = 0;
+  for (const { collection, key, field, from, to } of textUpdates) {
+    const change = { $set: { [field]: to } };
+    const res =
+      collection === 'service'
+        ? await Service.updateOne({ slug: key, [field]: { $in: from } }, change)
+        : await FAQ.updateOne({ question: key, [field]: { $in: from } }, change);
+    updated += res.modifiedCount;
+  }
+  if (updated) logger.info({ updated }, 'Начални текстове: обновени в базата');
+  return updated;
 }

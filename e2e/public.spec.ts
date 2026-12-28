@@ -86,7 +86,8 @@ test('custom dropdown във формата (без native select) работи 
 test('формата за запитване: валидация и успешно изпращане', async ({ page }) => {
   const state = await mockApi(page);
   await page.goto('/contact');
-  await page.getByTestId('cookie-banner').getByRole('button', { name: 'Откажи незадължителните' }).click();
+  await page.getByTestId('cookie-banner').getByRole('button', { name: 'Настройки' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Откажи незадължителните' }).click();
 
   await page.getByRole('button', { name: 'Изпрати запитване' }).click();
   await expect(page.getByText('Моля, въведете име (поне 2 символа).')).toBeVisible();
@@ -123,11 +124,12 @@ test('cookie consent: реален избор, запазване и промя�
   const banner = page.getByTestId('cookie-banner');
   await expect(banner).toBeVisible();
   await expect(banner.getByRole('button', { name: 'Приеми всички' })).toBeVisible();
-  await expect(banner.getByRole('button', { name: 'Откажи незадължителните' })).toBeVisible();
+  await expect(banner.getByRole('button', { name: 'Откажи незадължителните' })).toHaveCount(0);
   await banner.getByRole('button', { name: 'Настройки' }).click();
 
   const dialog = page.getByRole('dialog', { name: 'Настройки на бисквитките' });
   await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole('button', { name: 'Откажи незадължителните' })).toBeVisible();
   await expect(dialog.getByRole('switch', { name: 'Необходими' })).toBeDisabled();
   await dialog.getByRole('switch', { name: 'Аналитични' }).click();
   await dialog.getByRole('button', { name: 'Запази избора' }).click();
@@ -217,4 +219,139 @@ test('сървърът връща правилни статуси и security he
   const nf = await request.get('/nyama-takava', { headers: { Accept: 'text/html' } });
   expect(nf.status()).toBe(404);
   expect(await nf.text()).toContain('noindex');
+});
+
+test('„Как работим“: от друга страница прехвърля, на /process скролва плавно догоре', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  const cta = page.locator('section[aria-labelledby="cta-title"]').getByRole('link', { name: 'Как работим' });
+
+  await page.goto('/');
+  await cta.scrollIntoViewIfNeeded();
+  await cta.click();
+  await expect(page).toHaveURL(/\/process$/);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+
+  await cta.scrollIntoViewIfNeeded();
+  const start = await page.evaluate(() => window.scrollY);
+  expect(start).toBeGreaterThan(500);
+  // Записваме позициите по време на скрола: плавният минава през междинни стойности, „телепортът“ — не.
+  await page.evaluate(() => {
+    const w = window as unknown as { __ys: number[] };
+    w.__ys = [];
+    window.addEventListener('scroll', () => w.__ys.push(window.scrollY));
+  });
+  await cta.click();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  const ys = await page.evaluate(() => (window as unknown as { __ys: number[] }).__ys);
+  expect(ys.filter((y) => y > 0 && y < start).length).toBeGreaterThan(2);
+});
+
+test('филтърът по категория в „Проекти“ не мести страницата', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 500 });
+  await page.goto('/projects');
+  const chip = page.getByRole('group', { name: 'Филтър по категория' }).getByRole('button').nth(1);
+  await page.evaluate(() => window.scrollTo(0, 150));
+  const before = await page.evaluate(() => window.scrollY);
+  expect(before).toBeGreaterThan(0);
+  await chip.click();
+  await expect(page).toHaveURL(/category=/);
+  await page.waitForTimeout(600);
+  expect(await page.evaluate(() => window.scrollY)).toBe(before);
+});
+
+test('„Какво разработваме“: номера 01–08, анимирани сценки и jQuery светлина върху картите', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  const section = page.locator('section[aria-labelledby="services-title"]');
+  const cards = section.locator('a[href^="/services/"]');
+  await expect(cards).toHaveCount(8);
+  for (let i = 0; i < 8; i++) {
+    await expect(cards.nth(i)).toContainText(`0${i + 1}`);
+    await expect(cards.nth(i).locator('svg.sv')).toHaveCount(1);
+  }
+  await cards.nth(2).scrollIntoViewIfNeeded();
+  await cards.nth(2).hover();
+  await expect(section.locator('[data-fx-layer] .fx-edge')).toHaveCount(8);
+  await cards.nth(2).click();
+  await expect(page).toHaveURL(/\/services\/personaliziran-softuer$/);
+});
+
+test('„Какво разработваме“: при намалено движение jQuery ефектът не се зарежда', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  const section = page.locator('section[aria-labelledby="services-title"]');
+  await section.locator('a[href^="/services/"]').first().hover();
+  await page.waitForTimeout(600);
+  await expect(section.locator('.fx-edge')).toHaveCount(0);
+});
+
+test('таблото в началния екран е живо: приходите растат с всяка нова поръчка', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  const board = page.getByRole('img', { name: /административно табло/ });
+  await expect(board).toContainText('48\u00a0260');
+  await expect(board).toContainText('50\u00a0740', { timeout: 12_000 });
+});
+
+test('при посочване иконите и логото не се завъртат, а картите не се накланят', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  // matrix(a, b, …): b ≠ 0 означава завъртане; matrix3d — наклон.
+  const matrices = (selector: string) =>
+    page
+      .locator(selector)
+      .first()
+      .evaluate((el) =>
+        [el, el.parentElement!, ...el.querySelectorAll('span, svg')].map(
+          (n) => getComputedStyle(n).transform,
+        ),
+      );
+  for (const selector of [
+    'header a[href="/"]',
+    'section[aria-labelledby="services-title"] a[href^="/services/"]',
+  ]) {
+    await page.locator(selector).first().hover();
+    await page.waitForTimeout(700);
+    for (const t of await matrices(selector)) {
+      expect(t).not.toContain('matrix3d');
+      if (t !== 'none') expect(Number(t.slice(7).split(',')[1])).toBe(0);
+    }
+  }
+});
+
+test('бутоните и картите не подскачат при посочване', async ({ page }) => {
+  test.setTimeout(240_000);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  for (const path of ['/', '/projects', '/blog', '/services/izrabotka-na-uebsayt', '/contact']) {
+    await page.goto(path);
+    const targets = page.locator(
+      'main a.rounded-full, main a.group, main article.group, main button.rounded-full, footer a.rounded-full',
+    );
+    const count = await targets.count();
+    let checked = 0;
+    for (let i = 0; i < count; i++) {
+      const el = targets.nth(i);
+      if (!(await el.isVisible())) continue;
+      await el.scrollIntoViewIfNeeded();
+      await page.mouse.move(0, 0);
+      await page.waitForTimeout(30);
+      await el.hover({ force: true });
+      await page.waitForTimeout(250);
+      // Измерваме собственото преместване на елемента, без анимацията при появяване на родителите му.
+      const moved = await el.evaluate((n) => {
+        const { transform, translate } = getComputedStyle(n);
+        return { transform, translate, text: n.textContent };
+      });
+      expect(
+        moved.transform === 'none' || moved.transform === 'matrix(1, 0, 0, 1, 0, 0)',
+        `${path}: ${moved.text}`,
+      ).toBe(true);
+      expect(['none', '0px'], `${path}: ${moved.text}`).toContain(moved.translate);
+      checked++;
+    }
+    expect(checked, path).toBeGreaterThan(0);
+  }
 });

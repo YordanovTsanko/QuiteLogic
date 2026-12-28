@@ -9,8 +9,8 @@ import { Modal } from '@/components/ui/Modal';
 import { onOpenCookieSettings } from '@/services/consent';
 
 /**
- * Банер за съгласие с реален избор: „Приеми всички“, „Откажи незадължителните“, „Настройки“.
- * Бутоните са с еднаква визуална тежест (без dark patterns).
+ * Банер за съгласие: „Настройки“ и „Приеми всички“. „Откажи незадължителните“ е в настройките.
+ * До направен избор не се зарежда нищо незадължително — банерът сам по себе си не е съгласие.
  */
 export function CookieConsent() {
   const { consent, decided, save } = useConsent();
@@ -66,23 +66,12 @@ export function CookieConsent() {
                   </p>
                 </div>
               </div>
-              <div className="mt-5 grid gap-2 sm:grid-cols-2">
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => save({ analytics: false, marketing: false })}
-                >
-                  Откажи незадължителните
-                </Button>
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => save({ analytics: true, marketing: true })}
-                >
-                  Приеми всички
-                </Button>
-                <Button variant="ghost" size="sm" className="sm:col-span-2" onClick={openSettings}>
+              <div className="mt-5 grid grid-cols-[auto_1fr] gap-2">
+                <Button variant="secondary" size="sm" onClick={openSettings}>
                   Настройки
+                </Button>
+                <Button variant="accent" size="sm" onClick={() => save({ analytics: true, marketing: true })}>
+                  Приеми всички
                 </Button>
               </div>
             </div>
@@ -96,7 +85,7 @@ export function CookieConsent() {
         title="Настройки на бисквитките"
         description="Изберете кои категории бисквитки разрешавате. Необходимите не могат да бъдат изключени."
         footer={
-          <>
+          <div className="grid w-full gap-2.5 sm:grid-cols-[auto_1fr]">
             <Button
               variant="secondary"
               onClick={() => {
@@ -107,7 +96,7 @@ export function CookieConsent() {
               Откажи незадължителните
             </Button>
             <Button
-              variant="secondary"
+              variant="accent"
               onClick={() => {
                 save({ analytics: true, marketing: true });
                 setSettingsOpen(false);
@@ -117,6 +106,7 @@ export function CookieConsent() {
             </Button>
             <Button
               data-autofocus
+              className="order-first sm:order-none sm:col-span-2"
               onClick={() => {
                 save({ analytics, marketing });
                 setSettingsOpen(false);
@@ -124,7 +114,7 @@ export function CookieConsent() {
             >
               Запази избора
             </Button>
-          </>
+          </div>
         }
       >
         <div className="space-y-6">

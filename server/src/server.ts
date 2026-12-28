@@ -16,7 +16,7 @@ const { logger } = await import('./config/logger.js');
 const { connectDatabase, disconnectDatabase } = await import('./config/db.js');
 const { createApp } = await import('./app.js');
 const { ensureInitialAdmin } = await import('./seeders/admin.js');
-const { seedContentIfEmpty } = await import('./seeders/content.js');
+const { applyTextUpdates, seedContentIfEmpty } = await import('./seeders/content.js');
 const { startJobs, stopJobs } = await import('./jobs/scheduler.js');
 
 async function main() {
@@ -29,6 +29,7 @@ async function main() {
       );
     }
     await seedContentIfEmpty();
+    await applyTextUpdates();
   } else {
     logger.warn('MONGODB_URI не е зададена — API ще работи без база данни (само за development).');
   }

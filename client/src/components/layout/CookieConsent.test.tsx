@@ -6,11 +6,15 @@ import { renderWithProviders } from '@/test/utils';
 import { CookieConsent } from './CookieConsent';
 
 describe('CookieConsent', () => {
-  it('предлага реален избор и запазва отказа', async () => {
+  it('отказът е в настройките и се запазва', async () => {
     renderWithProviders(<CookieConsent />);
     const banner = await screen.findByTestId('cookie-banner');
     expect(banner).toHaveTextContent('Бисквитки и поверителност');
-    await userEvent.click(screen.getByRole('button', { name: 'Откажи незадължителните' }));
+    // В началния банер са само „Настройки“ и „Приеми всички“; отказът е в настройките.
+    expect(screen.queryByRole('button', { name: 'Откажи незадължителните' })).not.toBeInTheDocument();
+    expect(readConsent(1)).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: 'Настройки' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Откажи незадължителните' }));
     await waitFor(() => expect(screen.queryByTestId('cookie-banner')).not.toBeInTheDocument());
     expect(readConsent(1)).toMatchObject({ necessary: true, analytics: false, marketing: false });
   });

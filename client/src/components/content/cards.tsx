@@ -22,7 +22,7 @@ export function ServiceCard({
       to={`/services/${service.slug}`}
       onClick={() => sendEvent('service_open', service.slug)}
       className={cn(
-        'group relative flex h-full flex-col overflow-hidden rounded-3xl border border-white/[0.07] bg-gradient-to-b from-ink-800/90 to-ink-850/90 p-6 transition-all duration-500 ease-[var(--ease-out-expo)] hover:-translate-y-1.5 hover:border-brand/40 hover:shadow-glow sm:p-7',
+        'group relative flex h-full flex-col overflow-hidden rounded-3xl border border-white/[0.07] bg-gradient-to-b from-ink-800/90 to-ink-850/90 p-6 transition-all duration-500 ease-[var(--ease-out-expo)] hover:border-brand/40 hover:shadow-glow sm:p-7',
         className,
       )}
     >
@@ -31,7 +31,7 @@ export function ServiceCard({
         aria-hidden
       />
       <div className="flex items-start justify-between gap-4">
-        <span className="relative grid size-14 place-items-center rounded-2xl border border-white/10 bg-gradient-to-br from-brand/30 via-brand/10 to-electric/20 text-fg shadow-[inset_0_1px_0_rgba(255,255,255,.15)] transition-transform duration-500 group-hover:scale-110 group-hover:rotate-[-6deg]">
+        <span className="relative grid size-14 place-items-center rounded-2xl border border-white/10 bg-gradient-to-br from-brand/30 via-brand/10 to-electric/20 text-fg shadow-[inset_0_1px_0_rgba(255,255,255,.15)] transition-transform duration-500 group-hover:scale-105">
           <Icon name={service.icon} className="size-6" />
         </span>
         <span className="font-mono text-sm font-bold text-fg-dim">{String(index + 1).padStart(2, '0')}</span>
@@ -41,7 +41,7 @@ export function ServiceCard({
       <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-bold text-fg">
         Научете повече
         <ArrowUpRight
-          className="size-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-magenta"
+          className="size-4 transition-transform duration-300 group-hover:text-magenta"
           aria-hidden
         />
       </span>
@@ -63,7 +63,7 @@ export function ProjectCard({
   return (
     <article
       className={cn(
-        'group relative flex h-full flex-col overflow-hidden rounded-3xl border border-white/[0.07] bg-ink-800/70 transition-all duration-500 hover:-translate-y-1 hover:border-brand/40 hover:shadow-glow',
+        'group relative flex h-full flex-col overflow-hidden rounded-3xl border border-white/[0.07] bg-ink-800/70 transition-all duration-500 hover:border-brand/40 hover:shadow-glow',
         className,
       )}
     >
@@ -123,7 +123,7 @@ export function ProjectCard({
         )}
         <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-bold text-fg" aria-hidden>
           Разгледай проекта
-          <ArrowUpRight className="size-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-magenta" />
+          <ArrowUpRight className="size-4 transition-transform duration-300 group-hover:text-magenta" />
         </span>
       </div>
     </article>
@@ -134,7 +134,7 @@ export function BlogCard({ post, className }: { post: BlogSummary; className?: s
   return (
     <article
       className={cn(
-        'group relative flex h-full flex-col overflow-hidden rounded-3xl border border-white/[0.07] bg-ink-800/70 transition-all duration-500 hover:-translate-y-1 hover:border-brand/40',
+        'group relative flex h-full flex-col overflow-hidden rounded-3xl border border-white/[0.07] bg-ink-800/70 transition-all duration-500 hover:border-brand/40',
         className,
       )}
     >

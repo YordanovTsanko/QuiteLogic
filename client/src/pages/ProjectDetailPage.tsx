@@ -3,6 +3,7 @@ import { ArrowRight, ExternalLink, Lightbulb, Target } from 'lucide-react';
 import { lazy, Suspense } from 'react';
 import { useParams } from 'react-router';
 import { ProjectCard } from '@/components/content/cards';
+import { GlowField } from '@/components/effects/GlowField';
 import { PageHero } from '@/components/content/PageHero';
 import { FinalCta } from '@/components/home/sections';
 import { ButtonLink } from '@/components/ui/Button';
@@ -60,7 +61,7 @@ export default function ProjectDetailPage() {
         )}
       </PageHero>
 
-      <section className="pb-8">
+      <section className="section">
         <div className="container-page">
           <Reveal className="border-animated rounded-[2rem]">
             <div className="glass overflow-hidden rounded-[2rem] p-2">
@@ -99,7 +100,7 @@ export default function ProjectDetailPage() {
           )}
 
           {data.description && (
-            <Reveal className="mx-auto mt-14 max-w-3xl">
+            <Reveal className="mx-auto mt-10 max-w-3xl">
               <Suspense fallback={<Skeleton className="h-60" />}>
                 <Markdown>{data.description}</Markdown>
               </Suspense>
@@ -107,7 +108,7 @@ export default function ProjectDetailPage() {
           )}
 
           {gallery.length > 0 && (
-            <div className="mt-14 grid gap-5 sm:grid-cols-2">
+            <div className="mt-10 grid gap-5 sm:grid-cols-2">
               {gallery.map((g, i) => (
                 <Reveal
                   key={g}
@@ -126,20 +127,22 @@ export default function ProjectDetailPage() {
             </div>
           )}
 
-          <Reveal className="mt-14 flex flex-col items-center gap-4 rounded-3xl border border-white/[0.07] bg-gradient-to-r from-brand/15 to-electric/10 p-8 text-center sm:flex-row sm:justify-between sm:text-left">
-            <div>
-              <h2 className="text-xl font-extrabold">Искате подобно решение?</h2>
-              <p className="mt-1 text-fg-muted">Разкажете ни за вашия проект и ще предложим подход.</p>
-            </div>
-            <ButtonLink to="/contact" iconRight={<ArrowRight className="size-4" />}>
-              Обсъди проект
-            </ButtonLink>
+          <Reveal className="mt-(--section-gap)">
+            <GlowField className="flex flex-col items-center gap-4 overflow-hidden rounded-3xl border border-white/[0.08] bg-ink-800/70 p-8 text-center sm:flex-row sm:justify-between sm:text-left">
+              <div>
+                <h2 className="text-xl font-extrabold">Искате подобно решение?</h2>
+                <p className="mt-1 text-fg-muted">Разкажете ни за вашия проект и ще предложим подход.</p>
+              </div>
+              <ButtonLink to="/contact" iconRight={<ArrowRight className="size-4" />}>
+                Обсъди проект
+              </ButtonLink>
+            </GlowField>
           </Reveal>
         </div>
       </section>
 
       {data.related && data.related.length > 0 && (
-        <section className="section pb-0" aria-labelledby="related-projects">
+        <section className="section" aria-labelledby="related-projects">
           <div className="container-page">
             <h2 id="related-projects" className="text-2xl font-extrabold sm:text-3xl">
               Още проекти

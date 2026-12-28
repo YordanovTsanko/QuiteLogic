@@ -19,7 +19,8 @@ test('посетител изпраща запитване → админист�
   await page.goto('/');
   await hydrated();
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-  await page.getByTestId('cookie-banner').getByRole('button', { name: 'Откажи незадължителните' }).click();
+  await page.getByTestId('cookie-banner').getByRole('button', { name: 'Настройки' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Откажи незадължителните' }).click();
 
   await page.goto('/contact');
   await hydrated();

@@ -1,0 +1,596 @@
+/* Анимации на сценките в „Какво разработваме“ (ServiceVisuals.tsx, sv-*) и на таблото
+   в началния екран (HeroDashboard.tsx, hd-*).
+   Базовият вид на всеки елемент е „готовата“ картинка — така изглежда и при намалено движение. */
+.sv * {
+  transform-box: fill-box;
+}
+[data-play='0'] .sv *,
+[data-play='0'].sv * {
+  animation-play-state: paused !important;
+}
+
+.sv-build {
+  animation: sv-build 9s var(--ease-out-expo) infinite backwards;
+}
+.sv-type {
+  transform-origin: left center;
+  animation: sv-type 7s cubic-bezier(0.3, 0, 0.2, 1) infinite backwards;
+}
+.sv-caret {
+  animation: sv-blink 1s steps(1) infinite;
+}
+.sv-cursor {
+  animation: sv-cursor 9s ease-in-out infinite;
+}
+.sv-click {
+  transform-origin: center;
+  opacity: 0;
+  animation: sv-click 9s ease-out infinite;
+}
+.sv-fly {
+  opacity: 0;
+  animation: sv-fly 4.5s cubic-bezier(0.5, 0, 0.3, 1) infinite;
+}
+.sv-bump {
+  transform-origin: center;
+  animation: sv-bump 4.5s ease-out infinite;
+}
+.sv-tab {
+  animation: sv-tab 8s cubic-bezier(0.7, 0, 0.2, 1) infinite;
+}
+.sv-grow {
+  transform-origin: center bottom;
+  animation: sv-grow 4s ease-in-out infinite alternate;
+}
+.sv-deal {
+  animation: sv-deal 8s cubic-bezier(0.7, 0, 0.2, 1) infinite;
+}
+.sv-won {
+  transform-origin: center;
+  animation: sv-won 8s ease-out infinite;
+}
+.sv-notify {
+  animation: sv-notify 5s var(--ease-out-expo) infinite;
+}
+.sv-wave {
+  transform-origin: center;
+  opacity: 0.35;
+  animation: sv-wave 5s ease-out infinite;
+}
+.sv-flow {
+  stroke-dasharray: 14 120;
+  animation: sv-flow 2.4s linear infinite;
+}
+.sv-node {
+  transform-origin: center;
+  animation: sv-node 2.4s ease-in-out infinite;
+}
+.sv-turn {
+  transform-origin: center;
+  animation: spin 9s linear infinite;
+}
+.sv-pulse-line {
+  stroke-dasharray: 100;
+  animation: sv-pulse-line 4s linear infinite;
+}
+.sv-dot {
+  animation: sv-dot 2s ease-in-out infinite;
+}
+
+@keyframes sv-build {
+  0% {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  9%,
+  84% {
+    opacity: 1;
+    transform: none;
+  }
+  92%,
+  100% {
+    opacity: 0;
+    transform: none;
+  }
+}
+@keyframes sv-type {
+  0% {
+    transform: scaleX(0);
+  }
+  12%,
+  88% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  95%,
+  100% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+@keyframes sv-blink {
+  50% {
+    opacity: 0;
+  }
+}
+@keyframes sv-cursor {
+  0%,
+  38% {
+    transform: translate(250px, 70px);
+  }
+  56%,
+  72% {
+    transform: none;
+  }
+  100% {
+    transform: translate(250px, 70px);
+  }
+}
+@keyframes sv-click {
+  0%,
+  57% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  60% {
+    opacity: 0.9;
+  }
+  70%,
+  100% {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}
+@keyframes sv-fly {
+  0%,
+  12% {
+    opacity: 0;
+    transform: none;
+  }
+  20% {
+    opacity: 1;
+    transform: translateY(-10px);
+  }
+  52% {
+    opacity: 1;
+    transform: translate(108px, -72px) scale(0.45);
+  }
+  58%,
+  100% {
+    opacity: 0;
+    transform: translate(108px, -72px) scale(0.2);
+  }
+}
+@keyframes sv-bump {
+  0%,
+  52% {
+    transform: none;
+  }
+  59% {
+    transform: scale(1.5);
+  }
+  68%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes sv-tab {
+  0%,
+  20% {
+    transform: none;
+  }
+  27%,
+  45% {
+    transform: translateY(20px);
+  }
+  52%,
+  70% {
+    transform: translateY(40px);
+  }
+  77%,
+  95% {
+    transform: translateY(20px);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes sv-grow {
+  from {
+    transform: scaleY(0.45);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes sv-deal {
+  0%,
+  14% {
+    transform: translateX(-196px);
+  }
+  30%,
+  46% {
+    transform: translateX(-98px);
+  }
+  62%,
+  92% {
+    transform: none;
+    opacity: 1;
+  }
+  97% {
+    transform: none;
+    opacity: 0;
+  }
+  98% {
+    transform: translateX(-196px);
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(-196px);
+    opacity: 1;
+  }
+}
+@keyframes sv-won {
+  0%,
+  62% {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  68% {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+  72%,
+  90% {
+    opacity: 1;
+    transform: none;
+  }
+  95%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes sv-notify {
+  0%,
+  10% {
+    opacity: 0;
+    transform: translateY(-22px) scale(0.92);
+  }
+  22%,
+  82% {
+    opacity: 1;
+    transform: none;
+  }
+  92%,
+  100% {
+    opacity: 0;
+    transform: translateY(-22px) scale(0.92);
+  }
+}
+@keyframes sv-wave {
+  0%,
+  14% {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  24% {
+    opacity: 0.6;
+  }
+  48%,
+  100% {
+    opacity: 0;
+    transform: scale(1.35);
+  }
+}
+@keyframes sv-flow {
+  from {
+    stroke-dashoffset: 134;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes sv-node {
+  50% {
+    transform: scale(1.08);
+  }
+}
+@keyframes sv-pulse-line {
+  0% {
+    stroke-dashoffset: 100;
+  }
+  55%,
+  80% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: -100;
+  }
+}
+@keyframes sv-dot {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* ---- Табло в началния екран ---- */
+.hd-tab {
+  animation: hd-tab 14s cubic-bezier(0.7, 0, 0.2, 1) infinite;
+}
+.hd-draw {
+  stroke-dasharray: 100;
+  animation: hd-draw 7s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+.hd-area {
+  animation: hd-area 7s ease infinite;
+}
+.hd-end {
+  transform-origin: center;
+  animation: hd-end 7s ease infinite;
+}
+.hd-ping {
+  transform-origin: center;
+  opacity: 0;
+  animation: hd-ping 7s ease-out infinite;
+}
+.hd-slice {
+  animation: hd-slice 7s cubic-bezier(0.4, 0, 0.2, 1) infinite backwards;
+}
+.hd-press {
+  transform-origin: center;
+  animation: hd-press 7s ease infinite;
+}
+.hd-cursor {
+  animation: hd-cursor 7s ease-in-out infinite;
+}
+.hd-click {
+  transform-origin: center;
+  opacity: 0;
+  animation: hd-click 7s ease-out infinite;
+}
+.hd-notify {
+  animation: hd-notify 7s var(--ease-out-expo) infinite;
+}
+.hd-check {
+  transform-origin: center;
+  animation: hd-check 7s ease infinite;
+}
+.hd-tick {
+  stroke-dasharray: 100;
+  animation: hd-tick 7s ease infinite;
+}
+.hd-progress {
+  transform-origin: left center;
+  animation: hd-progress 7s ease-in-out infinite;
+}
+.hd-pop {
+  transform-origin: center;
+  animation: hd-pop 0.8s var(--ease-out-expo) backwards;
+}
+.hd-count {
+  animation: hd-count 0.7s var(--ease-out-expo) backwards;
+}
+.hd-status {
+  transform-origin: center;
+  animation: hd-pop 0.6s var(--ease-out-expo) backwards;
+}
+.hd-row {
+  animation: hd-row 2.5s ease;
+}
+
+@keyframes hd-tab {
+  0%,
+  22% {
+    transform: none;
+  }
+  27%,
+  47% {
+    transform: translateY(32px);
+  }
+  52%,
+  72% {
+    transform: translateY(64px);
+  }
+  77%,
+  95% {
+    transform: translateY(32px);
+  }
+}
+@keyframes hd-draw {
+  0% {
+    stroke-dashoffset: 100;
+  }
+  38%,
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes hd-area {
+  0%,
+  18% {
+    opacity: 0;
+  }
+  45%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes hd-end {
+  0%,
+  34% {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  40%,
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes hd-ping {
+  0%,
+  39% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  42% {
+    opacity: 0.9;
+  }
+  60%,
+  100% {
+    opacity: 0;
+    transform: scale(2.4);
+  }
+}
+@keyframes hd-slice {
+  0% {
+    stroke-dasharray: 0 100;
+  }
+  25%,
+  100% {
+    stroke-dasharray: var(--share) 100;
+  }
+}
+@keyframes hd-press {
+  0%,
+  56%,
+  64%,
+  100% {
+    transform: none;
+  }
+  60% {
+    transform: scale(0.93);
+  }
+}
+@keyframes hd-cursor {
+  0%,
+  35% {
+    transform: translate(-150px, 170px);
+  }
+  56%,
+  70% {
+    transform: none;
+  }
+  100% {
+    transform: translate(-150px, 170px);
+  }
+}
+@keyframes hd-click {
+  0%,
+  58% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  61% {
+    opacity: 0.9;
+  }
+  72%,
+  100% {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+@keyframes hd-notify {
+  0%,
+  64% {
+    opacity: 1;
+    transform: none;
+  }
+  69% {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  72% {
+    opacity: 0;
+    transform: translateX(26px);
+  }
+  80%,
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes hd-check {
+  0%,
+  64% {
+    transform: none;
+  }
+  70%,
+  80% {
+    transform: scale(0);
+  }
+  87% {
+    transform: scale(1.3);
+  }
+  92%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes hd-tick {
+  0%,
+  52% {
+    stroke-dashoffset: 100;
+  }
+  60%,
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes hd-progress {
+  0% {
+    transform: scaleX(0);
+  }
+  50%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes hd-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+}
+@keyframes hd-count {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@keyframes hd-row {
+  0%,
+  35% {
+    fill-opacity: 0.35;
+  }
+}
+
+/* ---- Слоеве, които jQuery създава в празния [data-fx-layer] на всяка карта ---- */
+.fx-spot,
+.fx-edge {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity 0.45s ease;
+  --x: -400px;
+  --y: -400px;
+}
+.fx-spot {
+  background: radial-gradient(340px circle at var(--x) var(--y), rgb(139 92 246 / 0.22), transparent 70%);
+}
+.fx-edge {
+  padding: 1.5px;
+  background: radial-gradient(
+    260px circle at var(--x) var(--y),
+    #f0abfc 0%,
+    #8b5cf6 40%,
+    #3b82f6 65%,
+    transparent 100%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
