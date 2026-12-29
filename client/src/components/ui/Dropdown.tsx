@@ -13,6 +13,7 @@ import {
 import { createPortal } from 'react-dom';
 import { useOnClickOutside } from '@/hooks/useOnClickOutside';
 import { cn } from '@/utils/cn';
+import { CustomScrollbar } from './CustomScrollbar';
 
 export interface DropdownOption<V extends string = string> {
   value: V;
@@ -68,6 +69,7 @@ export function Dropdown<V extends string = string>({
   const labelId = `${baseId}-label`;
   const buttonRef = useRef<HTMLButtonElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
   const [pos, setPos] = useState<{ top: number; left: number; width: number; up: boolean; maxH: number }>();
@@ -82,7 +84,7 @@ export function Dropdown<V extends string = string>({
     if (focusButton) buttonRef.current?.focus();
   }, []);
 
-  const refs = useMemo(() => [buttonRef, listRef], []);
+  const refs = useMemo(() => [buttonRef, panelRef], []);
   useOnClickOutside(refs as never, () => close(false), open);
 
   const place = useCallback(() => {
@@ -237,13 +239,8 @@ export function Dropdown<V extends string = string>({
         createPortal(
           <AnimatePresence>
             {open && pos && (
-              <m.ul
-                ref={listRef}
-                id={listId}
-                role="listbox"
-                aria-labelledby={label ? labelId : undefined}
-                aria-label={!label ? ariaLabel : undefined}
-                tabIndex={-1}
+              <m.div
+                ref={panelRef}
                 initial={{ opacity: 0, y: pos.up ? 6 : -6, scale: 0.98 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: pos.up ? 6 : -6, scale: 0.98 }}
@@ -256,39 +253,52 @@ export function Dropdown<V extends string = string>({
                   ...(pos.up ? { bottom: window.innerHeight - pos.top } : { top: pos.top }),
                   transformOrigin: pos.up ? 'bottom' : 'top',
                 }}
-                className="z-[80] overflow-y-auto rounded-xl border border-white/10 bg-ink-800 p-1.5 shadow-[0_24px_60px_-20px_rgba(0,0,0,.9)]"
+                className="z-[80] flex flex-col overflow-hidden rounded-xl border border-white/10 bg-ink-800 shadow-[0_24px_60px_-20px_rgba(0,0,0,.9)]"
                 onMouseDown={(e) => e.preventDefault()}
               >
-                {options.map((o, i) => {
-                  const isSel = i === selectedIndex;
-                  return (
-                    <li
-                      key={o.value}
-                      id={`${baseId}-opt-${i}`}
-                      data-index={i}
-                      role="option"
-                      aria-selected={isSel}
-                      aria-disabled={o.disabled || undefined}
-                      onMouseEnter={() => !o.disabled && setActive(i)}
-                      onClick={() => commit(i)}
-                      className={cn(
-                        'flex cursor-pointer items-start justify-between gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors',
-                        i === active && 'bg-brand/20 text-fg',
-                        i !== active && 'text-fg-muted',
-                        o.disabled && 'cursor-not-allowed opacity-40',
-                      )}
-                    >
-                      <span className="min-w-0">
-                        <span className={cn('block truncate', isSel && 'font-bold text-fg')}>{o.label}</span>
-                        {o.description && (
-                          <span className="mt-0.5 block text-xs text-fg-dim">{o.description}</span>
+                <ul
+                  ref={listRef}
+                  id={listId}
+                  role="listbox"
+                  aria-labelledby={label ? labelId : undefined}
+                  aria-label={!label ? ariaLabel : undefined}
+                  tabIndex={-1}
+                  className="min-h-0 overflow-y-auto p-1.5 data-has-bar:pr-4"
+                >
+                  {options.map((o, i) => {
+                    const isSel = i === selectedIndex;
+                    return (
+                      <li
+                        key={o.value}
+                        id={`${baseId}-opt-${i}`}
+                        data-index={i}
+                        role="option"
+                        aria-selected={isSel}
+                        aria-disabled={o.disabled || undefined}
+                        onMouseEnter={() => !o.disabled && setActive(i)}
+                        onClick={() => commit(i)}
+                        className={cn(
+                          'flex cursor-pointer items-start justify-between gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors',
+                          i === active && 'bg-brand/20 text-fg',
+                          i !== active && 'text-fg-muted',
+                          o.disabled && 'cursor-not-allowed opacity-40',
                         )}
-                      </span>
-                      {isSel && <Check aria-hidden className="mt-0.5 size-4 shrink-0 text-magenta" />}
-                    </li>
-                  );
-                })}
-              </m.ul>
+                      >
+                        <span className="min-w-0">
+                          <span className={cn('block truncate', isSel && 'font-bold text-fg')}>
+                            {o.label}
+                          </span>
+                          {o.description && (
+                            <span className="mt-0.5 block text-xs text-fg-dim">{o.description}</span>
+                          )}
+                        </span>
+                        {isSel && <Check aria-hidden className="mt-0.5 size-4 shrink-0 text-magenta" />}
+                      </li>
+                    );
+                  })}
+                </ul>
+                <CustomScrollbar target={listRef} />
+              </m.div>
             )}
           </AnimatePresence>,
           document.body,

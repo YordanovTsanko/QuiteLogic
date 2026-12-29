@@ -140,7 +140,8 @@ npm run setup:admin           # или автоматично при старт�
 Всички изображения са локални в `client/public/images/` (`logo/`, `hero/`, `projects/`, `services/`, `technologies/`, `backgrounds/`, `icons/`, `team/`, `placeholders/`, `blog/`, `og/`).
 
 - **Проекти, услуги, статии:** копирайте файла (за предпочитане `.webp`/`.avif`, ширина ~1600 px за проекти) в съответната папка и въведете пътя в администрацията, напр. `/images/projects/moy-proekt.webp`. Махнете отметката „Примерен проект“.
-- **Статични изображения (лого, hero):** заменете файла със същото име или обновете пътя в `client/src/config/media.ts` — единственото място с пътищата.
+- **Лого:** формите са в `client/src/components/layout/logo-shapes.ts` (горно меню, футър, админ). След промяна `npm run images` обновява `logo/`, favicon и Open Graph картинката.
+- **Статични изображения (hero и др.):** заменете файла със същото име или обновете пътя в `client/src/config/media.ts` — единственото място с пътищата.
 - **Open Graph:** `client/public/images/og/og-default.png` (1200×630, PNG/JPG).
 - Липсващ файл автоматично се заменя с fallback изображение.
 - Placeholder изображенията се генерират наново с `npm run images`.

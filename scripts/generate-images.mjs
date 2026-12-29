@@ -11,6 +11,7 @@ import { mkdir, writeFile, readFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { ACCENT_STOPS, ICON, LOGIC_STOPS, WORDMARK } from '../client/src/components/layout/logo-shapes.ts';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const out = path.join(root, 'client/public/images');
@@ -764,22 +765,21 @@ function blogCover(title, kind) {
 }
 
 /* ------------------------------ Марка ------------------------------ */
-const markPaths = (s = 1) => `
-  <g transform="scale(${s})">
-    <rect x="4" y="4" width="56" height="56" rx="16" fill="url(#gMark)"/>
-    <path d="M20 22 L32 15 L44 22 L44 36 L32 43 L20 36 Z" fill="none" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/>
-    <path d="M32 29 L44 22 M32 29 L20 22 M32 29 V43" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".85"/>
-    <circle cx="46" cy="46" r="4" fill="#fff"/>
-  </g>`;
-const markDefs = `<defs><linearGradient id="gMark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8B5CF6"/><stop offset=".55" stop-color="#6D5CF6"/><stop offset="1" stop-color="#3B82F6"/></linearGradient></defs>`;
+const gradient = (id, [x1, y1, x2, y2], stops) =>
+  `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">${stops
+    .map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`)
+    .join('')}</linearGradient>`;
 
-const logoMark = () => svg(64, 64, markDefs + markPaths());
-const logoFull = () =>
+/** Q върху тъмна плочка: favicon, икони и марката за Google (вижда се и на бял фон). */
+const icon = () =>
   svg(
-    260,
     64,
-    `${markDefs}${markPaths()}<text x="76" y="41" font-size="26" font-weight="800" fill="#EDEBFA" letter-spacing="-0.5">Quiet Logic</text>`,
+    64,
+    `<defs>${gradient('qTail', ICON.tailBox, ACCENT_STOPS)}</defs><rect width="64" height="64" rx="16" fill="${ICON.background}"/><path fill="#fff" d="${ICON.ring}"/><path fill="url(#qTail)" d="${ICON.tail}"/>`,
   );
+const wordmark = () =>
+  `<defs>${gradient('wTail', WORDMARK.tailBox, ACCENT_STOPS)}${gradient('wLogic', WORDMARK.logicBox, LOGIC_STOPS)}${gradient('wDot', WORDMARK.dotBox, ACCENT_STOPS)}</defs><path fill="#fff" d="${WORDMARK.quiet}"/><path fill="url(#wTail)" d="${WORDMARK.tail}"/><path fill="url(#wLogic)" d="${WORDMARK.logic}"/><path fill="url(#wDot)" d="${WORDMARK.dot}"/>`;
+const logoFull = () => svg(WORDMARK.width, 64, wordmark());
 
 /* ------------------------- Технологии (собствени) ------------------------- */
 const techs = [
@@ -836,7 +836,7 @@ const teamPlaceholder = () => {
 
 const ogImage = () => {
   let b = defs() + background(1200, 630);
-  b += `<g transform="translate(80 170) scale(1.6)">${markPaths()}</g>`.replace('url(#gMark)', 'url(#gPB)');
+  b += `<g transform="translate(80 170) scale(1.45)">${wordmark()}</g>`;
   b += t(80, 360, 'Дигитални решения,', 56, C.text, 800);
   b += `<text x="80" y="428" font-size="56" font-weight="800" fill="url(#gVM)">които движат</text>`;
   b += `<text x="80" y="496" font-size="56" font-weight="800" fill="url(#gVM)">бизнеса напред</text>`;
@@ -845,11 +845,9 @@ const ogImage = () => {
   return svg(1200, 630, b);
 };
 
-const favicon = () => svg(64, 64, `${markDefs}${markPaths()}`).replace('<svg ', '<svg ');
-
 /* ------------------------------ Запис ------------------------------ */
 const files = {
-  'logo/logo-mark.svg': logoMark(),
+  'logo/logo-mark.svg': icon(),
   'logo/logo.svg': logoFull(),
   'hero/hero-dashboard.svg': heroDashboard(),
   'projects/ecommerce-store.svg': ecommerce(),
@@ -896,10 +894,30 @@ for (const [rel, content] of Object.entries(files)) {
   await writeFile(file, content);
 }
 await mkdir(favDir, { recursive: true });
-await writeFile(path.join(favDir, 'favicon.svg'), favicon());
+await writeFile(path.join(favDir, 'favicon.svg'), icon());
 console.log(`SVG: ${Object.keys(files).length + 1} файла`);
 
 /* ------------------------------ PNG рендер ------------------------------ */
+/** favicon.ico от готовите PNG файлове (формат ICO с вградени PNG). */
+async function ico(sizes) {
+  const images = await Promise.all(sizes.map((s) => readFile(path.join(favDir, `favicon-${s}.png`))));
+  const head = Buffer.alloc(6 + 16 * sizes.length);
+  head.writeUInt16LE(1, 2);
+  head.writeUInt16LE(sizes.length, 4);
+  let offset = head.length;
+  images.forEach((img, i) => {
+    const at = 6 + 16 * i;
+    head.writeUInt8(sizes[i], at);
+    head.writeUInt8(sizes[i], at + 1);
+    head.writeUInt16LE(1, at + 4);
+    head.writeUInt16LE(32, at + 6);
+    head.writeUInt32LE(img.length, at + 8);
+    head.writeUInt32LE(offset, at + 12);
+    offset += img.length;
+  });
+  return Buffer.concat([head, ...images]);
+}
+
 const pngJobs = [
   { src: path.join(out, 'og/og-default.svg'), dest: path.join(out, 'og/og-default.png'), w: 1200, h: 630 },
   {
@@ -925,10 +943,17 @@ const pngJobs = [
   },
   {
     src: path.join(favDir, 'favicon.svg'),
+    dest: path.join(favDir, 'favicon-48.png'),
+    w: 48,
+    h: 48,
+    transparent: true,
+  },
+  {
+    src: path.join(favDir, 'favicon.svg'),
     dest: path.join(favDir, 'apple-touch-icon.png'),
     w: 180,
     h: 180,
-    bg: C.bg,
+    bg: ICON.background,
   },
   {
     src: path.join(favDir, 'favicon.svg'),
@@ -949,7 +974,7 @@ const pngJobs = [
     dest: path.join(favDir, 'icon-maskable-512.png'),
     w: 512,
     h: 512,
-    bg: C.bg,
+    bg: ICON.background,
     pad: 0.12,
   },
 ];
@@ -976,6 +1001,7 @@ try {
     });
   }
   await browser.close();
+  await writeFile(path.join(root, 'client/public/favicon.ico'), await ico([16, 32, 48]));
   console.log(`PNG: ${pngJobs.length} файла`);
 } catch (err) {
   console.warn(

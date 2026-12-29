@@ -29,6 +29,21 @@ describe('QuoteForm', () => {
     expect(fetchSpy.mock.calls.some(([u]) => String(u).endsWith('/quotes'))).toBe(false);
   });
 
+  it('показва броя символи на описанието и спира на 5000', async () => {
+    renderWithProviders(<QuoteForm />, { path: '/contact' });
+    const field = screen.getByRole<HTMLTextAreaElement>('textbox', { name: 'Описание на проекта' });
+    expect(field).toHaveAttribute('maxlength', '5000');
+    expect(screen.getByText(/^0 \/ 5000/)).toBeInTheDocument();
+    await userEvent.type(field, 'Здравейте');
+    expect(screen.getByText(/^9 \/ 5000/)).toBeInTheDocument();
+    expect(screen.queryByText('Достигнахте лимита')).not.toBeInTheDocument();
+    await userEvent.click(field);
+    await userEvent.paste('а'.repeat(6000));
+    expect(field.value).toHaveLength(5000);
+    expect(screen.getByText(/^5000 \/ 5000/)).toBeInTheDocument();
+    expect(screen.getByText('Достигнахте лимита')).toBeInTheDocument();
+  });
+
   it('валидира имейл и телефон', async () => {
     renderWithProviders(<QuoteForm />, { path: '/contact' });
     await userEvent.type(screen.getByRole('textbox', { name: 'Имейл' }), 'грешен');

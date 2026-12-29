@@ -7,6 +7,9 @@ const oneOf = (list: readonly { value: string }[], allowEmpty: boolean, message:
   z.string().refine((v) => (allowEmpty && v === '') || list.some((i) => i.value === v), message);
 
 /** Frontend валидация на формата за запитване — огледална на сървърната (server/src/validators/quote.validator.ts). */
+/** Лимит на описанието в запитването — същият като в сървъра (quote.validator.ts). */
+export const MESSAGE_MAX = 5000;
+
 export const quoteFormSchema = z.object({
   name: z.string().trim().min(2, 'Моля, въведете име (поне 2 символа).').max(120, 'Името е твърде дълго.'),
   email: z
@@ -28,7 +31,7 @@ export const quoteFormSchema = z.object({
     .string()
     .trim()
     .min(20, 'Описанието трябва да е поне 20 символа.')
-    .max(5000, 'Максимум 5000 символа.'),
+    .max(MESSAGE_MAX, `Максимум ${MESSAGE_MAX} символа.`),
   consent: z.boolean().refine((v) => v, 'Необходимо е съгласие с политиката за поверителност.'),
   website: z.string().max(200),
 });

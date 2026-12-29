@@ -30,6 +30,8 @@ export interface FieldDef {
   /** Поле, от което се генерира slug автоматично. */
   source?: string;
   full?: boolean;
+  /** Превключвател до поле с надпис отгоре — изравнява се със самото поле. */
+  besideField?: boolean;
   group?: string;
 }
 
@@ -139,7 +141,7 @@ export const RESOURCES: Record<string, ResourceConfig> = {
       { name: 'technologies', label: 'Технологии', type: 'list', full: true },
       { name: 'faq', label: 'Въпроси за услугата', type: 'faq', full: true },
       { name: 'order', label: 'Подредба', type: 'number' },
-      { name: 'isPublished', label: 'Публикувана', type: 'boolean' },
+      { name: 'isPublished', label: 'Публикувана', type: 'boolean', besideField: true },
       ...seoFields,
     ],
   },
@@ -280,7 +282,7 @@ export const RESOURCES: Record<string, ResourceConfig> = {
       { name: 'question', label: 'Въпрос', type: 'text', required: true, max: 300, full: true },
       { name: 'answer', label: 'Отговор', type: 'textarea', required: true, max: 3000, full: true },
       { name: 'order', label: 'Подредба', type: 'number' },
-      { name: 'isPublished', label: 'Публикуван', type: 'boolean' },
+      { name: 'isPublished', label: 'Публикуван', type: 'boolean', besideField: true },
     ],
   },
 };

@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { Eye, Inbox, MailOpen, MousePointerClick, Percent, Users } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import {
   Area,
@@ -14,6 +14,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
+import { CustomScrollbar } from '@/components/ui/CustomScrollbar';
 import { Dropdown } from '@/components/ui/Dropdown';
 import { EmptyState, ErrorState, Skeleton } from '@/components/ui/misc';
 import { AdminPageHeader } from '@/layouts/AdminLayout';
@@ -142,6 +143,7 @@ function BarList({
 }
 
 export default function DashboardPage() {
+  const tableRef = useRef<HTMLDivElement>(null);
   const [days, setDays] = useState('30');
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['admin', 'dashboard', days],
@@ -289,27 +291,33 @@ export default function DashboardPage() {
                 </div>
                 <details className="mt-3 text-sm">
                   <summary className="cursor-pointer text-fg-dim hover:text-fg">Покажи като таблица</summary>
-                  <div className="mt-3 max-h-64 overflow-auto rounded-xl border border-white/[0.06]">
-                    <table className="w-full text-left">
-                      <thead className="sticky top-0 bg-ink-800 text-fg-dim">
-                        <tr>
-                          <th className="px-3 py-2 font-semibold">Дата</th>
-                          <th className="px-3 py-2 text-right font-semibold">Прегледи</th>
-                          <th className="px-3 py-2 text-right font-semibold">Визити</th>
-                          <th className="px-3 py-2 text-right font-semibold">Запитвания</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {data.series.map((r) => (
-                          <tr key={r.date} className="border-t border-white/[0.04]">
-                            <td className="px-3 py-1.5">{dayLabel(r.date)}</td>
-                            <td className="px-3 py-1.5 text-right tabular-nums">{r.views}</td>
-                            <td className="px-3 py-1.5 text-right tabular-nums">{r.visits}</td>
-                            <td className="px-3 py-1.5 text-right tabular-nums">{r.quotes}</td>
+                  <div className="relative mt-3">
+                    <div
+                      ref={tableRef}
+                      className="max-h-64 overflow-auto rounded-xl border border-white/[0.06]"
+                    >
+                      <table className="w-full text-left">
+                        <thead className="sticky top-0 bg-ink-800 text-fg-dim">
+                          <tr>
+                            <th className="px-3 py-2 font-semibold">Дата</th>
+                            <th className="px-3 py-2 text-right font-semibold">Прегледи</th>
+                            <th className="px-3 py-2 text-right font-semibold">Визити</th>
+                            <th className="px-3 py-2 text-right font-semibold">Запитвания</th>
                           </tr>
-                        ))}
-                      </tbody>
-                    </table>
+                        </thead>
+                        <tbody>
+                          {data.series.map((r) => (
+                            <tr key={r.date} className="border-t border-white/[0.04]">
+                              <td className="px-3 py-1.5">{dayLabel(r.date)}</td>
+                              <td className="px-3 py-1.5 text-right tabular-nums">{r.views}</td>
+                              <td className="px-3 py-1.5 text-right tabular-nums">{r.visits}</td>
+                              <td className="px-3 py-1.5 text-right tabular-nums">{r.quotes}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                    <CustomScrollbar target={tableRef} />
                   </div>
                 </details>
               </Panel>

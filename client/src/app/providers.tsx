@@ -10,6 +10,7 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from 'react';
+import { CustomScrollbar } from '@/components/ui/CustomScrollbar';
 import { ToastProvider } from '@/components/ui/Toast';
 import { ApiError } from '@/services/api';
 import {
@@ -90,6 +91,7 @@ export function AppProviders({ children, client }: { children: ReactNode; client
           <ToastProvider>
             <SettingsProvider>
               <ConsentProvider>{children}</ConsentProvider>
+              <CustomScrollbar />
             </SettingsProvider>
           </ToastProvider>
         </MotionConfig>

@@ -1,12 +1,15 @@
 import { Check } from 'lucide-react';
 import {
   forwardRef,
+  useCallback,
   useId,
+  useRef,
   type InputHTMLAttributes,
   type ReactNode,
   type TextareaHTMLAttributes,
 } from 'react';
 import { cn } from '@/utils/cn';
+import { CustomScrollbar } from './CustomScrollbar';
 
 const control =
   'w-full rounded-xl border bg-ink-850/80 px-4 text-[0.95rem] text-fg placeholder:text-fg-dim transition-colors focus:border-brand focus:outline-none focus-visible:outline-none focus:ring-4 focus:ring-brand/15';
@@ -18,6 +21,8 @@ interface FieldShellProps {
   optional?: boolean;
   hint?: string;
   error?: string;
+  /** Показва се вдясно под полето (напр. брояч на символите). */
+  counter?: ReactNode;
   children: ReactNode;
   className?: string;
 }
@@ -29,6 +34,7 @@ export function FieldShell({
   optional,
   hint,
   error,
+  counter,
   children,
   className,
 }: FieldShellProps) {
@@ -51,16 +57,19 @@ export function FieldShell({
         </label>
       )}
       {children}
-      {hint && !error && (
-        <p id={`${id}-hint`} className="mt-1.5 text-xs text-fg-dim">
-          {hint}
-        </p>
-      )}
-      {error && (
-        <p id={`${id}-error`} role="alert" className="mt-1.5 text-sm font-medium text-danger">
-          {error}
-        </p>
-      )}
+      <div className={cn(counter != null && 'flex items-start justify-between gap-4')}>
+        {hint && !error && (
+          <p id={`${id}-hint`} className="mt-1.5 text-xs text-fg-dim">
+            {hint}
+          </p>
+        )}
+        {error && (
+          <p id={`${id}-error`} role="alert" className="mt-1.5 text-sm font-medium text-danger">
+            {error}
+          </p>
+        )}
+        {counter}
+      </div>
     </div>
   );
 }
@@ -107,7 +116,31 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
   );
 });
 
+/** „123 / 5000“ — жълто при 90% от лимита, розово-червено при достигнат лимит. */
+function CharCounter({ id, count, max }: { id: string; count: number; max: number }) {
+  const full = count >= max;
+  return (
+    <p
+      id={`${id}-count`}
+      className={cn(
+        'mt-1.5 ml-auto shrink-0 text-right text-xs font-semibold tabular-nums transition-colors',
+        full ? 'text-danger' : count >= max * 0.9 ? 'text-warning' : 'text-fg-dim',
+      )}
+    >
+      {count} / {max}
+      <span className="sr-only"> символа</span>
+      <span role="status" className={cn(full ? 'block' : 'sr-only')}>
+        {full && 'Достигнахте лимита'}
+      </span>
+    </p>
+  );
+}
+
 export interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
+  /** Текущ брой символи — заедно с maxLength показва брояч под полето. */
+  count?: number;
+  /** Може ли да се разтяга от долния десен ъгъл. */
+  resizable?: boolean;
   label?: string;
   hint?: string;
   error?: string;
@@ -116,9 +149,32 @@ export interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElemen
 }
 
 export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function Textarea(
-  { label, hint, error, optional, required, id, className, wrapperClassName, rows = 5, ...rest },
+  {
+    label,
+    hint,
+    error,
+    optional,
+    required,
+    id,
+    className,
+    wrapperClassName,
+    rows = 5,
+    count,
+    resizable = true,
+    maxLength,
+    ...rest
+  },
   ref,
 ) {
+  const innerRef = useRef<HTMLTextAreaElement>(null);
+  const setRefs = useCallback(
+    (el: HTMLTextAreaElement | null) => {
+      innerRef.current = el;
+      if (typeof ref === 'function') ref(el);
+      else if (ref) ref.current = el;
+    },
+    [ref],
+  );
   const auto = useId();
   const fid = id ?? auto;
   return (
@@ -129,23 +185,31 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
       error={error}
       required={required}
       optional={optional}
+      counter={
+        count != null && maxLength ? <CharCounter id={fid} count={count} max={maxLength} /> : undefined
+      }
       className={wrapperClassName}
     >
-      <textarea
-        ref={ref}
-        id={fid}
-        rows={rows}
-        required={required}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={error ? `${fid}-error` : hint ? `${fid}-hint` : undefined}
-        className={cn(
-          control,
-          'resize-y py-3 leading-relaxed',
-          error ? 'border-danger/70' : 'border-white/10 hover:border-white/20',
-          className,
-        )}
-        {...rest}
-      />
+      <div className="relative">
+        <textarea
+          ref={setRefs}
+          id={fid}
+          rows={rows}
+          maxLength={maxLength}
+          required={required}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? `${fid}-error` : hint ? `${fid}-hint` : undefined}
+          className={cn(
+            control,
+            'block py-3 leading-relaxed',
+            resizable ? 'resize-y' : 'resize-none',
+            error ? 'border-danger/70' : 'border-white/10 hover:border-white/20',
+            className,
+          )}
+          {...rest}
+        />
+        <CustomScrollbar target={innerRef} />
+      </div>
     </FieldShell>
   );
 });
@@ -217,7 +281,7 @@ export function Switch({
   const auto = useId();
   const fid = id ?? auto;
   return (
-    <div className="flex items-start justify-between gap-4">
+    <div className={cn('flex justify-between gap-4', description ? 'items-start' : 'items-center')}>
       <div>
         <label
           htmlFor={fid}

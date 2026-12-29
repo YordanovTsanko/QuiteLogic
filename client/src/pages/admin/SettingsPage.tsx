@@ -533,7 +533,7 @@ function SettingsForm({ data }: { data: AdminSettingsResponse }) {
                       value={s.label ?? ''}
                       onChange={(e) => upd({ label: e.target.value })}
                     />
-                    <div className="self-end rounded-xl border border-white/[0.07] px-4 py-3">
+                    <div className="flex min-h-12 flex-col justify-center self-end rounded-xl border border-white/[0.07] px-4 py-2">
                       <Switch checked={s.enabled} onChange={(v) => upd({ enabled: v })} label="Активен" />
                     </div>
                   </div>

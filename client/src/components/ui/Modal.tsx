@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useLockBodyScroll } from '@/hooks/useMisc';
 import { cn } from '@/utils/cn';
+import { CustomScrollbar } from './CustomScrollbar';
 
 interface ModalProps {
   open: boolean;
@@ -33,6 +34,7 @@ export function Modal({
 }: ModalProps) {
   const id = useId();
   const panelRef = useRef<HTMLDivElement>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
   const lastFocus = useRef<HTMLElement | null>(null);
   useLockBodyScroll(open);
 
@@ -127,7 +129,10 @@ export function Modal({
                 </button>
               )}
             </div>
-            <div className="overflow-y-auto px-5 py-5 sm:px-7">{children}</div>
+            <div ref={bodyRef} className="overflow-y-auto px-5 py-5 sm:px-7">
+              {children}
+            </div>
+            <CustomScrollbar target={bodyRef} />
             {footer && (
               <div className="flex flex-col-reverse gap-3 border-t border-line-soft px-5 py-4 sm:flex-row sm:justify-end sm:px-7">
                 {footer}

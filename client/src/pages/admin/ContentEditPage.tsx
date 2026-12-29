@@ -163,7 +163,7 @@ function Editor({
             </legend>
             <div className="grid gap-5 md:grid-cols-2">
               {fields.map((f) => (
-                <div key={f.name} className={cn(f.full && 'md:col-span-2')}>
+                <div key={f.name} className={cn(f.full && 'md:col-span-2', f.besideField && 'md:pt-7')}>
                   <FieldControl
                     field={f}
                     value={getPath(values, f.name)}

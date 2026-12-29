@@ -16,10 +16,11 @@ import {
   UserCog,
   X,
 } from 'lucide-react';
-import { Suspense, useEffect, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { Navigate, NavLink, Outlet, useLocation } from 'react-router';
 import { ErrorBoundary } from '@/components/layout/ErrorBoundary';
 import { LogoMark } from '@/components/layout/Logo';
+import { CustomScrollbar } from '@/components/ui/CustomScrollbar';
 import { PageSpinner } from '@/components/ui/Spinner';
 import { AdminAuthProvider, useAdminAuth } from '@/hooks/useAdminAuth';
 import { useLockBodyScroll } from '@/hooks/useMisc';
@@ -53,6 +54,7 @@ function useNoIndex() {
 }
 
 function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
+  const navRef = useRef<HTMLElement>(null);
   const { admin, logout } = useAdminAuth();
   const { data } = useQuery({
     queryKey: ['admin', 'quotes', 'unread-count'],
@@ -70,38 +72,45 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
           <p className="max-w-[10rem] truncate text-xs text-fg-dim">{admin?.email}</p>
         </div>
       </div>
-      <nav aria-label="Администрация" className="flex-1 overflow-y-auto px-3">
-        <ul className="space-y-1">
-          {NAV.map((n) => (
-            <li key={n.to}>
-              <NavLink
-                to={n.to}
-                end={n.end}
-                onClick={onNavigate}
-                className={({ isActive }) =>
-                  cn(
-                    'flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-semibold transition-colors',
-                    isActive
-                      ? 'bg-brand/20 text-fg shadow-[inset_0_0_0_1px_rgba(139,92,246,.35)]'
-                      : 'text-fg-muted hover:bg-white/[0.05] hover:text-fg',
-                  )
-                }
-              >
-                <n.icon className="size-4.5 shrink-0" aria-hidden />
-                <span className="flex-1">{n.label}</span>
-                {n.badge && unread > 0 && (
-                  <span
-                    className="rounded-full bg-magenta px-2 py-0.5 text-xs font-extrabold text-ink-900"
-                    aria-label={`${unread} непрочетени`}
-                  >
-                    {unread}
-                  </span>
-                )}
-              </NavLink>
-            </li>
-          ))}
-        </ul>
-      </nav>
+      <div className="relative min-h-0 flex-1">
+        <nav
+          ref={navRef}
+          aria-label="Администрация"
+          className="h-full overflow-y-auto px-3 data-has-bar:pr-5"
+        >
+          <ul className="space-y-1">
+            {NAV.map((n) => (
+              <li key={n.to}>
+                <NavLink
+                  to={n.to}
+                  end={n.end}
+                  onClick={onNavigate}
+                  className={({ isActive }) =>
+                    cn(
+                      'flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-semibold transition-colors',
+                      isActive
+                        ? 'bg-brand/20 text-fg shadow-[inset_0_0_0_1px_rgba(139,92,246,.35)]'
+                        : 'text-fg-muted hover:bg-white/[0.05] hover:text-fg',
+                    )
+                  }
+                >
+                  <n.icon className="size-4.5 shrink-0" aria-hidden />
+                  <span className="flex-1">{n.label}</span>
+                  {n.badge && unread > 0 && (
+                    <span
+                      className="rounded-full bg-magenta px-2 py-0.5 text-xs font-extrabold text-ink-900"
+                      aria-label={`${unread} непрочетени`}
+                    >
+                      {unread}
+                    </span>
+                  )}
+                </NavLink>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <CustomScrollbar target={navRef} />
+      </div>
       <div className="space-y-1 border-t border-white/[0.06] p-3">
         <a
           href="/"

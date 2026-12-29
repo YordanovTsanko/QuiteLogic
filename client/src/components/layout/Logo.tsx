@@ -1,35 +1,56 @@
+import { useId } from 'react';
 import { Link } from 'react-router';
 import { useSiteSettings } from '@/app/providers';
 import { env } from '@/config/site';
 import { cn } from '@/utils/cn';
+import { ACCENT_STOPS, LOGIC_STOPS, MARK, WORDMARK } from './logo-shapes';
 
-/** Лого: SVG марка + име на фирмата от настройките. */
+function Gradient({
+  id,
+  box,
+  stops,
+}: {
+  id: string;
+  box: readonly [number, number, number, number];
+  stops: readonly (readonly [number, string])[];
+}) {
+  return (
+    <linearGradient id={id} gradientUnits="userSpaceOnUse" x1={box[0]} y1={box[1]} x2={box[2]} y2={box[3]}>
+      {stops.map(([offset, color]) => (
+        <stop key={offset} offset={offset} stopColor={color} />
+      ))}
+    </linearGradient>
+  );
+}
+
+/** Само Q — за тесни места (администрация, вход). */
 export function LogoMark({ className }: { className?: string }) {
+  const id = useId();
   return (
     <svg viewBox="0 0 64 64" className={className} aria-hidden>
       <defs>
-        <linearGradient id="lm-g" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#8B5CF6" />
-          <stop offset=".55" stopColor="#6D5CF6" />
-          <stop offset="1" stopColor="#3B82F6" />
-        </linearGradient>
+        <Gradient id={id} box={MARK.tailBox} stops={ACCENT_STOPS} />
       </defs>
-      <rect x="4" y="4" width="56" height="56" rx="16" fill="url(#lm-g)" />
-      <path
-        d="M20 22 L32 15 L44 22 L44 36 L32 43 L20 36 Z"
-        fill="none"
-        stroke="#fff"
-        strokeWidth="3.5"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M32 29 L44 22 M32 29 L20 22 M32 29 V43"
-        stroke="#fff"
-        strokeWidth="3"
-        strokeLinecap="round"
-        opacity=".85"
-      />
-      <circle cx="46" cy="46" r="4" fill="#fff" />
+      <path fill="#fff" d={MARK.ring} />
+      <path fill={`url(#${id})`} d={MARK.tail} />
+    </svg>
+  );
+}
+
+/** Целият надпис „Quiet Logic“. Полетата горе и долу центрират буквите спрямо менюто. */
+function Wordmark({ className }: { className?: string }) {
+  const id = useId();
+  return (
+    <svg viewBox={`0 -8 ${WORDMARK.width} 70`} className={className} aria-hidden>
+      <defs>
+        <Gradient id={`${id}t`} box={WORDMARK.tailBox} stops={ACCENT_STOPS} />
+        <Gradient id={`${id}l`} box={WORDMARK.logicBox} stops={LOGIC_STOPS} />
+        <Gradient id={`${id}d`} box={WORDMARK.dotBox} stops={ACCENT_STOPS} />
+      </defs>
+      <path fill="#fff" d={WORDMARK.quiet} />
+      <path fill={`url(#${id}t)`} d={WORDMARK.tail} />
+      <path fill={`url(#${id}l)`} d={WORDMARK.logic} />
+      <path fill={`url(#${id}d)`} d={WORDMARK.dot} />
     </svg>
   );
 }
@@ -48,14 +69,14 @@ export function Logo({
   return (
     <Link
       to={to}
-      className={cn(
-        'group inline-flex items-center gap-2.5 font-extrabold tracking-tight text-fg',
-        className,
-      )}
+      className={cn('group inline-flex shrink-0 items-center', className)}
       aria-label={`${name} — начало`}
     >
-      <LogoMark className="size-9 shrink-0 transition-transform duration-500 group-hover:scale-105" />
-      {!compact && <span className="max-w-[11rem] truncate text-lg sm:max-w-none">{name}</span>}
+      {compact ? (
+        <LogoMark className="size-9 transition-transform duration-500 group-hover:scale-105" />
+      ) : (
+        <Wordmark className="h-9 w-auto transition-transform duration-500 group-hover:scale-105 sm:h-10" />
+      )}
     </Link>
   );
 }

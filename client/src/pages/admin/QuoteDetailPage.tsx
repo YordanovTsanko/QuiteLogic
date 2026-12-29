@@ -1,15 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import {
-  Archive,
-  ArrowLeft,
-  Mail,
-  MailCheck,
-  MailWarning,
-  MailX,
-  Phone,
-  RefreshCw,
-  Trash2,
-} from 'lucide-react';
+import { ArrowLeft, Mail, MailCheck, MailWarning, MailX, Phone, RefreshCw, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { ConfirmDialog } from '@/components/admin/ConfirmDialog';
@@ -73,7 +63,7 @@ export default function QuoteDetailPage() {
   const onError = (e: Error) => toast.error('Грешка', e instanceof ApiError ? e.message : undefined);
 
   const update = useMutation({
-    mutationFn: (body: { status?: QuoteStatus; isRead?: boolean }) => adminApi.updateQuote(id, body),
+    mutationFn: (body: { status: QuoteStatus }) => adminApi.updateQuote(id, body),
     onSuccess: (q) => onSuccess(q, 'Промените са запазени'),
     onError,
   });
@@ -133,35 +123,15 @@ export default function QuoteDetailPage() {
           </div>
           <p className="mt-1.5 text-sm text-fg-muted">Получено на {formatDate(data.createdAt, true)}</p>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={() => update.mutate({ isRead: !data.isRead })}
-            loading={update.isPending && update.variables?.isRead !== undefined}
-          >
-            {data.isRead ? 'Маркирай като ново' : 'Маркирай като прегледано'}
-          </Button>
-          {data.status !== 'archived' && (
-            <Button
-              variant="secondary"
-              size="sm"
-              iconLeft={<Archive className="size-4" />}
-              onClick={() => update.mutate({ status: 'archived' })}
-            >
-              Архивирай
-            </Button>
-          )}
-          <Button
-            variant="ghost"
-            size="sm"
-            className="text-danger hover:bg-danger/10 hover:text-danger"
-            iconLeft={<Trash2 className="size-4" />}
-            onClick={() => setConfirmDelete(true)}
-          >
-            Изтрий
-          </Button>
-        </div>
+        <Button
+          variant="ghost"
+          size="sm"
+          className="self-start text-danger hover:bg-danger/10 hover:text-danger"
+          iconLeft={<Trash2 className="size-4" />}
+          onClick={() => setConfirmDelete(true)}
+        >
+          Изтрий
+        </Button>
       </div>
 
       <div className="grid gap-6 xl:grid-cols-[1.5fr_1fr]">
@@ -308,7 +278,7 @@ export default function QuoteDetailPage() {
         open={confirmDelete}
         onClose={() => setConfirmDelete(false)}
         title="Изтриване на запитване"
-        text="Запитването и бележките към него ще бъдат изтрити окончателно. Ако искате само да го скриете, използвайте „Архивирай“."
+        text="Запитването и бележките към него ще бъдат изтрити окончателно. Ако искате само да го скриете от списъка, сменете статуса на „Архивирано“."
         onConfirm={() => remove.mutate()}
         loading={remove.isPending}
       />

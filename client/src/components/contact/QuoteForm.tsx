@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
 import { PhoneCall, Send } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import { Link, useNavigate } from 'react-router';
 import { useSiteSettings } from '@/app/providers';
 import { Button } from '@/components/ui/Button';
@@ -13,7 +13,7 @@ import { landing } from '@/services/analytics';
 import { ApiError } from '@/services/api';
 import { trackConversion } from '@/services/integrations';
 import { submitQuote } from '@/services/public';
-import { quoteFormSchema, type QuoteFormValues } from '@/utils/validation';
+import { MESSAGE_MAX, quoteFormSchema, type QuoteFormValues } from '@/utils/validation';
 import { Captcha } from './Captcha';
 
 const defaults: QuoteFormValues = {
@@ -77,6 +77,8 @@ export function QuoteForm({ defaultProjectType }: { defaultProjectType?: string 
     },
     mode: 'onTouched',
   });
+
+  const message = useWatch({ control, name: 'message' });
 
   const mutation = useMutation({
     mutationFn: (v: QuoteFormValues) =>
@@ -224,6 +226,9 @@ export function QuoteForm({ defaultProjectType }: { defaultProjectType?: string 
         label="Описание на проекта"
         required
         rows={6}
+        maxLength={MESSAGE_MAX}
+        count={message.length}
+        resizable={false}
         placeholder="Разкажете накратко за идеята, целите и основните функции, които са ви необходими."
         hint="Поне 20 символа. Не е нужно техническо задание."
         error={errors.message?.message}

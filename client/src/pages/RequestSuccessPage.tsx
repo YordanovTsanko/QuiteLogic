@@ -5,7 +5,7 @@ import { ButtonLink } from '@/components/ui/Button';
 
 export default function RequestSuccessPage() {
   return (
-    <section className="relative grid min-h-[85vh] place-items-center overflow-hidden px-4 pt-28 pb-16">
+    <section className="relative -mb-(--section-half) grid min-h-[85vh] place-items-center overflow-hidden px-4 pt-28 pb-16">
       <Backdrop variant="hero" />
       <div className="relative max-w-xl text-center">
         <m.span

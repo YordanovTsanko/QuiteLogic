@@ -3,6 +3,7 @@ import { ArrowRight, ChevronDown, Menu, X } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 import { NavLink, useLocation } from 'react-router';
 import { ButtonLink } from '@/components/ui/Button';
+import { CustomScrollbar } from '@/components/ui/CustomScrollbar';
 import { mainNav, type NavItem } from '@/config/site';
 import { useLockBodyScroll, useScrolled } from '@/hooks/useMisc';
 import { sendEvent } from '@/services/analytics';
@@ -104,6 +105,7 @@ export function Header() {
 }
 
 function MobileNav({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const scrollRef = useRef<HTMLDivElement>(null);
   useLockBodyScroll(open);
   const panelRef = useRef<HTMLDivElement>(null);
 
@@ -124,31 +126,34 @@ function MobileNav({ open, onClose }: { open: boolean; onClose: () => void }) {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -8 }}
           transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-          className="absolute inset-x-0 top-full h-[calc(100dvh-100%)] overflow-y-auto border-t border-white/[0.06] bg-ink-900/97 backdrop-blur-xl xl:hidden"
+          className="absolute inset-x-0 top-full h-[calc(100dvh-100%)] border-t border-white/[0.06] bg-ink-900/97 backdrop-blur-xl xl:hidden"
         >
-          <nav aria-label="Мобилна навигация" className="container-page py-6">
-            <ul className="space-y-1">
-              {mainNav.map((item, i) => (
-                <m.li
-                  key={item.label}
-                  initial={{ opacity: 0, x: -10 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: 0.03 * i }}
-                >
-                  {item.children ? <MobileGroup item={item} /> : <MobileLink item={item} />}
-                </m.li>
-              ))}
-            </ul>
-            <ButtonLink
-              to="/contact"
-              size="lg"
-              className="mt-8 w-full"
-              iconRight={<ArrowRight className="size-5" />}
-              onClick={() => sendEvent('cta_click', 'mobile-menu')}
-            >
-              Обсъди проект
-            </ButtonLink>
-          </nav>
+          <div ref={scrollRef} className="h-full overflow-y-auto">
+            <nav aria-label="Мобилна навигация" className="container-page py-6">
+              <ul className="space-y-1">
+                {mainNav.map((item, i) => (
+                  <m.li
+                    key={item.label}
+                    initial={{ opacity: 0, x: -10 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: 0.03 * i }}
+                  >
+                    {item.children ? <MobileGroup item={item} /> : <MobileLink item={item} />}
+                  </m.li>
+                ))}
+              </ul>
+              <ButtonLink
+                to="/contact"
+                size="lg"
+                className="mt-8 w-full"
+                iconRight={<ArrowRight className="size-5" />}
+                onClick={() => sendEvent('cta_click', 'mobile-menu')}
+              >
+                Обсъди проект
+              </ButtonLink>
+            </nav>
+          </div>
+          <CustomScrollbar target={scrollRef} />
         </m.div>
       )}
     </AnimatePresence>

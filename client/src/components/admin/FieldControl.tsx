@@ -301,7 +301,12 @@ export function FieldControl({ field, value, onChange, error, sourceValue }: Pro
       );
     case 'boolean':
       return (
-        <div className="rounded-xl border border-white/[0.07] bg-ink-850/50 px-4 py-3.5">
+        <div
+          className={cn(
+            'flex min-h-12 flex-col justify-center rounded-xl border border-white/[0.07] bg-ink-850/50 px-4 py-2',
+            !field.besideField && 'h-full',
+          )}
+        >
           <Switch checked={Boolean(value)} onChange={onChange} label={field.label} description={field.hint} />
         </div>
       );

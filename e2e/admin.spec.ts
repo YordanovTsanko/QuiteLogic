@@ -44,6 +44,9 @@ test('вход → табло → запитване → смяна на ста�
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Иван Петров');
   await expect(page.getByText('Нуждаем се от онлайн магазин')).toBeVisible();
 
+  // Статусът се сменя само от менюто; горе остава единствено „Изтрий“.
+  await expect(page.getByRole('button', { name: /Маркирай|Архивирай/ })).toHaveCount(0);
+  await expect(page.getByRole('main').getByRole('button', { name: 'Изтрий', exact: true })).toBeVisible();
   const status = page.getByRole('combobox', { name: 'Статус на запитването' });
   await status.click();
   await page.getByRole('option', { name: 'Изпратена оферта' }).click();
@@ -64,3 +67,17 @@ test('админ панелът е маркиран noindex', async ({ page }) =
   await page.goto('/admin/login');
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
 });
+
+for (const resource of ['faq', 'services'])
+  test(`${resource}: „Подредба“ и „Публикуван“ са на един ред и с еднаква височина`, async ({ page }) => {
+    await mockApi(page, { loggedIn: true });
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`/admin/${resource}/new`);
+    const order = (await page.getByLabel('Подредба').boundingBox())!;
+    const box = (await page
+      .getByRole('switch', { name: /^Публикуван/ })
+      .locator('xpath=../..')
+      .boundingBox())!;
+    expect(box.y).toBeCloseTo(order.y, 0);
+    expect(box.height).toBeCloseTo(order.height, 0);
+  });

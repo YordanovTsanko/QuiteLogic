@@ -355,3 +355,113 @@ test('бутоните и картите не подскачат при посо
     expect(checked, path).toBeGreaterThan(0);
   }
 });
+
+test('фонът на 404 и „Успешно изпратено“ стига до футъра', async ({ page }) => {
+  for (const [width, height] of [
+    [390, 844],
+    [820, 1180],
+    [1440, 900],
+    [2560, 1440],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    for (const path of ['/404', '/request-success']) {
+      await page.goto(path);
+      const gap = await page.evaluate(
+        () =>
+          document.querySelector('footer')!.getBoundingClientRect().top -
+          document.querySelector('main section')!.getBoundingClientRect().bottom,
+      );
+      expect(Math.abs(gap), `${path} при ${width}px`).toBeLessThan(1);
+    }
+  }
+  await page.goto('/404');
+  await expect(page.getByTestId('not-found').getByRole('link')).toHaveText(['Към началото', 'Контакти']);
+});
+
+test('описание на проекта: брояч, лимит 5000, без разтягане и скрол вътре в полето', async ({ page }) => {
+  for (const width of [320, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/contact');
+    const field = page.getByRole('textbox', { name: 'Описание на проекта' });
+    await expect(page.getByText(/^0 \/ 5000/)).toBeVisible();
+    await field.fill('Тестов ред с описание.\n'.repeat(20));
+    const height = (await field.boundingBox())!.height;
+    const box = await field.evaluate((el) => ({
+      resize: getComputedStyle(el).resize,
+      overflows: el.scrollHeight > el.clientHeight,
+      overflowX: el.scrollWidth > el.clientWidth,
+    }));
+    expect(box).toEqual({ resize: 'none', overflows: true, overflowX: false });
+    // Реално въвеждане в края на пълно поле — браузърът не допуска повече от 5000.
+    await field.fill('а'.repeat(4998));
+    await field.press('End');
+    await field.pressSequentially('бвгд');
+    await expect(field).toHaveValue('а'.repeat(4998) + 'бв');
+    await expect(page.getByText(/^5000 \/ 5000/)).toBeVisible();
+    await expect(page.getByText('Достигнахте лимита')).toBeVisible();
+    expect((await field.boundingBox())!.height).toBeCloseTo(height, 1);
+  }
+});
+
+/**
+ * Браузърът на тестовете е без вграден стилизиран скрол — както Firefox и iOS Safari,
+ * затова тук се проверява лентата, която рисува самият сайт (components/ui/CustomScrollbar.tsx).
+ */
+test('собствен скрол: страница, поле, падащо меню и прозорец — следва скрола и се влачи', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 620 });
+  await page.goto('/contact');
+  await expect(page.locator('html')).toHaveClass(/custom-scroll/);
+
+  // Страница: влаченето на плъзгача скролва.
+  const pageBar = page.locator('[data-scrollbar="page"]');
+  await expect(pageBar).toBeVisible();
+  const thumb = (await pageBar.locator('div').boundingBox())!;
+  await page.mouse.move(thumb.x + 3, thumb.y + 20);
+  await page.mouse.down();
+  await page.mouse.move(thumb.x + 3, thumb.y + 140, { steps: 6 });
+  await page.mouse.up();
+  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(150);
+
+  // Поле: лентата се появява само когато текстът не се побира, и е вътре в полето.
+  const field = page.getByRole('textbox', { name: 'Описание на проекта' });
+  const fieldBar = page.locator('[data-scrollbar="area"]').last();
+  await expect(fieldBar).toBeHidden();
+  await field.fill('Ред с описание.\n'.repeat(40));
+  await expect(fieldBar).toBeVisible();
+  await field.scrollIntoViewIfNeeded();
+  const [box, bar] = [(await field.boundingBox())!, (await fieldBar.boundingBox())!];
+  expect(bar.x + bar.width).toBeLessThanOrEqual(box.x + box.width);
+  expect(bar.y).toBeGreaterThanOrEqual(box.y);
+  expect(bar.y + bar.height).toBeLessThanOrEqual(box.y + box.height + 1);
+  await field.evaluate((el) => el.scrollTo(0, el.scrollHeight));
+  await page.waitForTimeout(100);
+  const end = (await fieldBar.locator('div').boundingBox())!;
+  expect(end.y + end.height).toBeGreaterThan(box.y + box.height - 16);
+  await field.fill('Кратко.');
+  await expect(fieldBar).toBeHidden();
+
+  // Падащо меню: клик по лентата не го затваря.
+  await page.getByRole('combobox', { name: /Вид проект/ }).click();
+  const list = page.getByRole('listbox');
+  await expect(list).toBeVisible();
+  const listBar = list.locator('xpath=following-sibling::*[@data-scrollbar]');
+  await expect(listBar).toBeVisible();
+  const lb = (await listBar.boundingBox())!;
+  // Лентата не застъпва редовете.
+  const option = (await list.getByRole('option').first().boundingBox())!;
+  const listThumb = (await listBar.locator('div').boundingBox())!;
+  expect(option.x + option.width).toBeLessThanOrEqual(listThumb.x);
+  await page.mouse.click(lb.x + lb.width / 2, lb.y + lb.height - 14);
+  await expect(list).toBeVisible();
+  expect(await list.evaluate((el) => el.scrollTop)).toBeGreaterThan(20);
+  await page.keyboard.press('Escape');
+
+  // Прозорец: лентата на страницата се скрива, докато е отворен.
+  await page.getByTestId('cookie-banner').getByRole('button', { name: 'Настройки' }).click();
+  await page.setViewportSize({ width: 1280, height: 420 });
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.locator('[data-scrollbar="area"]')).toBeVisible();
+  await expect(pageBar).toBeHidden();
+});

@@ -1,4 +1,4 @@
-import { ArrowRight, Home } from 'lucide-react';
+import { Home } from 'lucide-react';
 import { useEffect } from 'react';
 import { Backdrop } from '@/components/effects/Backdrop';
 import { ButtonLink } from '@/components/ui/Button';
@@ -18,7 +18,7 @@ export default function NotFoundPage() {
 
   return (
     <section
-      className="relative grid min-h-[85vh] place-items-center overflow-hidden px-4 pt-28 pb-16"
+      className="relative -mb-(--section-half) grid min-h-[85vh] place-items-center overflow-hidden px-4 pt-28 pb-16"
       data-testid="not-found"
     >
       <Backdrop variant="hero" />
@@ -36,9 +36,6 @@ export default function NotFoundPage() {
         <div className="mt-10 flex flex-col justify-center gap-3 sm:flex-row">
           <ButtonLink to="/" iconLeft={<Home className="size-4" />}>
             Към началото
-          </ButtonLink>
-          <ButtonLink to="/services" variant="secondary" iconRight={<ArrowRight className="size-4" />}>
-            Услуги
           </ButtonLink>
           <ButtonLink to="/contact" variant="ghost">
             Контакти
