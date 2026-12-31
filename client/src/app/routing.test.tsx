@@ -30,9 +30,6 @@ describe('маршрутизация', () => {
       '/blog',
       '/blog/:slug',
       '/contact',
-      '/privacy-policy',
-      '/cookie-policy',
-      '/terms',
       '/request-success',
       '/404',
     ]) {

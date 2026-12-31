@@ -1,7 +1,8 @@
 import { AnimatePresence, m } from 'motion/react';
 import { Cookie } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { Link, useLocation } from 'react-router';
+import { useLocation } from 'react-router';
+import { LegalLink } from '@/components/content/LegalLink';
 import { useConsent } from '@/app/providers';
 import { Button } from '@/components/ui/Button';
 import { Switch } from '@/components/ui/Field';
@@ -18,7 +19,7 @@ export function CookieConsent() {
   const [analytics, setAnalytics] = useState(false);
   const [marketing, setMarketing] = useState(false);
   const { pathname } = useLocation();
-  const hidden = pathname.startsWith('/admin') || pathname === '/cookie-policy';
+  const hidden = pathname.startsWith('/admin');
 
   useEffect(
     () =>
@@ -60,9 +61,9 @@ export function CookieConsent() {
                   <p className="mt-1.5 text-sm leading-relaxed text-fg-muted">
                     Използваме необходими бисквитки за работата на сайта. С ваше съгласие ще използваме и
                     аналитични и маркетингови бисквитки. Можете да промените избора си по всяко време.{' '}
-                    <Link to="/cookie-policy" className="font-semibold text-fg underline underline-offset-4">
+                    <LegalLink doc="cookies" className="font-semibold text-fg underline underline-offset-4">
                       Научете повече
-                    </Link>
+                    </LegalLink>
                   </p>
                 </div>
               </div>
@@ -139,13 +140,13 @@ export function CookieConsent() {
           />
           <p className="text-xs text-fg-dim">
             Подробности ще намерите в{' '}
-            <Link to="/cookie-policy" className="underline">
+            <LegalLink doc="cookies" className="underline">
               Политиката за бисквитки
-            </Link>{' '}
+            </LegalLink>{' '}
             и{' '}
-            <Link to="/privacy-policy" className="underline">
+            <LegalLink doc="privacy" className="underline">
               Политиката за поверителност
-            </Link>
+            </LegalLink>
             .
           </p>
         </div>

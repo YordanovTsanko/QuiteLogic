@@ -3,7 +3,8 @@ import { useMutation } from '@tanstack/react-query';
 import { PhoneCall, Send } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
-import { Link, useNavigate } from 'react-router';
+import { useNavigate } from 'react-router';
+import { LegalLink } from '@/components/content/LegalLink';
 import { useSiteSettings } from '@/app/providers';
 import { Button } from '@/components/ui/Button';
 import { Dropdown } from '@/components/ui/Dropdown';
@@ -247,13 +248,9 @@ export function QuoteForm({ defaultProjectType }: { defaultProjectType?: string 
         label={
           <>
             Съгласен/на съм личните ми данни да бъдат обработени с цел отговор на запитването, съгласно{' '}
-            <Link
-              to="/privacy-policy"
-              target="_blank"
-              className="font-semibold text-fg underline underline-offset-4"
-            >
+            <LegalLink doc="privacy" className="font-semibold text-fg underline underline-offset-4">
               Политиката за поверителност
-            </Link>
+            </LegalLink>
             . <span className="text-magenta">*</span>
           </>
         }

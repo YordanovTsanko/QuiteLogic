@@ -90,9 +90,6 @@ export default function LoginPage() {
             </Button>
           </form>
         </div>
-        <p className="mt-6 text-center text-xs text-fg-dim">
-          Защитено с ограничение на опитите и криптирани сесии.
-        </p>
       </div>
     </main>
   );

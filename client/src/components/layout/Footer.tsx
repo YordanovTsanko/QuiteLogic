@@ -2,7 +2,8 @@ import { ArrowRight, ArrowUpRight, Clock, Mail, MapPin, Phone } from 'lucide-rea
 import { Link } from 'react-router';
 import { useSiteSettings } from '@/app/providers';
 import { ButtonLink } from '@/components/ui/Button';
-import { legalNav, mainNav } from '@/config/site';
+import { LegalLink } from '@/components/content/LegalLink';
+import { legalDocs, mainNav, type LegalDocKey } from '@/config/site';
 import { sendEvent } from '@/services/analytics';
 import { openCookieSettings } from '@/services/consent';
 import { Logo } from './Logo';
@@ -157,11 +158,9 @@ export function Footer() {
             )}
           </div>
           <ul className="flex flex-wrap gap-x-5 gap-y-2">
-            {legalNav.map((n) => (
-              <li key={n.to}>
-                <Link to={n.to} className="hover:text-fg">
-                  {n.label}
-                </Link>
+            {(Object.keys(legalDocs) as LegalDocKey[]).map((doc) => (
+              <li key={doc}>
+                <LegalLink doc={doc} className="hover:text-fg" />
               </li>
             ))}
             <li>

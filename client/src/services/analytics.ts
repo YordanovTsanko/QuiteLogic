@@ -18,7 +18,6 @@ export function classifyPath(path: string): { pageType: PageType; refSlug?: stri
       refSlug: m[2],
     };
   if (path === '/contact') return { pageType: 'contact' };
-  if (['/privacy-policy', '/cookie-policy', '/terms'].includes(path)) return { pageType: 'legal' };
   return { pageType: 'page' };
 }
 

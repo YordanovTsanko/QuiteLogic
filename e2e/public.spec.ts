@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { expect, test } from './fixtures/test';
 import { mockApi } from './fixtures/mock-api';
 
@@ -190,17 +191,7 @@ test('SSR: страниците идват рендерирани от сърв�
     if (/hydrat|did not match|server rendered/i.test(m.text())) problems.push(m.text());
   });
   page.on('pageerror', (e) => problems.push(e.message));
-  for (const path of [
-    '/',
-    '/services',
-    '/projects',
-    '/about',
-    '/process',
-    '/blog',
-    '/contact',
-    '/privacy-policy',
-    '/nyama',
-  ]) {
+  for (const path of ['/', '/services', '/projects', '/about', '/process', '/blog', '/contact', '/nyama']) {
     const res = await page.request.get(path, { headers: { Accept: 'text/html' } });
     const html = await res.text();
     expect(html, path).toContain('data-ssr="1"');
@@ -464,4 +455,43 @@ test('собствен скрол: страница, поле, падащо ме
   const dialog = page.getByRole('dialog');
   await expect(dialog.locator('[data-scrollbar="area"]')).toBeVisible();
   await expect(pageBar).toBeHidden();
+});
+
+test('правните документи се изтеглят като PDF отвсякъде, без бележка за чернова', async ({ page }) => {
+  const expectPdf = async (click: () => Promise<void>, name: string) => {
+    const [download] = await Promise.all([page.waitForEvent('download'), click()]);
+    expect(download.suggestedFilename()).toBe(name);
+    const file = await readFile(await download.path());
+    expect(file.subarray(0, 5).toString()).toBe('%PDF-');
+    expect(file.length).toBeGreaterThan(10_000);
+  };
+  await page.goto('/contact');
+  const banner = page.getByTestId('cookie-banner');
+  await expectPdf(
+    () => banner.getByRole('link', { name: /Научете повече/ }).click(),
+    'Политика за бисквитки.pdf',
+  );
+  await banner.getByRole('button', { name: 'Приеми всички' }).click();
+  const consent = page.getByRole('checkbox', { name: /Съгласен/ });
+  await expectPdf(
+    () =>
+      page
+        .locator('form')
+        .getByRole('link', { name: /Политиката за поверителност/ })
+        .click(),
+    'Политика за поверителност.pdf',
+  );
+  await expect(consent).not.toBeChecked();
+  const footer = page.locator('footer');
+  for (const label of ['Политика за поверителност', 'Политика за бисквитки', 'Общи условия'])
+    await expectPdf(() => footer.getByRole('link', { name: label }).click(), `${label}.pdf`);
+  await expect(page).toHaveURL(/\/contact$/);
+
+  // Старите страници вече ги няма — остават само PDF файловете.
+  for (const path of ['/privacy-policy', '/cookie-policy', '/terms']) {
+    const res = await page.request.get(path, { headers: { Accept: 'text/html' } });
+    expect(res.status(), path).toBe(404);
+  }
+  const map = await (await page.request.get('/sitemap.xml')).text();
+  expect(map).not.toMatch(/privacy-policy|cookie-policy|\/terms/);
 });

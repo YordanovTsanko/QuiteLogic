@@ -16,7 +16,6 @@ const PAGES = [
   '/contact',
   '/about',
   '/process',
-  '/privacy-policy',
 ];
 const SHOTS = process.env.E2E_SCREENSHOTS === '1';
 
@@ -128,11 +127,11 @@ test('визуални screenshot-и на ключови ширини', async ({
 
 for (const width of [390, 820, 1440]) {
   test(`еднакво разстояние между секциите на всички страници при ${width}px`, async ({ page }) => {
-    test.slow(); // 13 страници в един тест
+    test.slow(); // 10 страници в един тест
     let firstTopGap: number | undefined;
     await mockApi(page);
     await page.setViewportSize({ width, height: 900 });
-    for (const path of [...PAGES, '/cookie-policy', '/terms']) {
+    for (const path of PAGES) {
       await page.goto(path);
       await page.waitForLoadState('networkidle');
       // Първият видим елемент (етикет или breadcrumbs) е на еднакво разстояние под менюто навсякъде.
@@ -213,7 +212,7 @@ for (const width of [320, 360, 390, 430, 640, 768, 1024, 1440]) {
     await page.waitForTimeout(500);
     expect(await clippedButtons(page), 'настройки на бисквитките').toEqual([]);
     await dialog.getByRole('button', { name: 'Откажи незадължителните' }).click();
-    for (const path of [...PAGES, '/cookie-policy', '/terms']) {
+    for (const path of PAGES) {
       await page.goto(path);
       await page.waitForLoadState('networkidle');
       expect(await clippedButtons(page), path).toEqual([]);

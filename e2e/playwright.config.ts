@@ -12,6 +12,9 @@ const PORT = FULL ? 5055 : 4173;
 const chrome =
   process.env.CHROME_PATH ?? (existsSync('/usr/bin/google-chrome') ? '/usr/bin/google-chrome' : undefined);
 
+/** Без UTF-8 език Chrome под Linux заменя имената на кирилица при изтегляне с „download“. */
+const utf8 = { ...process.env, LC_ALL: 'C.UTF-8' } as Record<string, string>;
+
 export default defineConfig({
   testDir: '.',
   testMatch: FULL ? ['full-stack.spec.ts'] : ['public.spec.ts', 'admin.spec.ts', 'responsive.spec.ts'],
@@ -26,12 +29,15 @@ export default defineConfig({
     timezoneId: 'Europe/Sofia',
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
-    launchOptions: chrome ? { executablePath: chrome } : {},
+    launchOptions: chrome ? { executablePath: chrome, env: utf8 } : {},
   },
   projects: [
     {
       name: 'chromium',
-      use: { ...devices['Desktop Chrome'], ...(chrome ? { launchOptions: { executablePath: chrome } } : {}) },
+      use: {
+        ...devices['Desktop Chrome'],
+        ...(chrome ? { launchOptions: { executablePath: chrome, env: utf8 } } : {}),
+      },
     },
   ],
   webServer: FULL

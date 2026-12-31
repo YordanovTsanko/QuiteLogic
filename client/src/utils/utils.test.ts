@@ -24,7 +24,6 @@ describe('помощни функции', () => {
       refSlug: 'izrabotka-na-uebsayt',
     });
     expect(classifyPath('/projects/x')).toEqual({ pageType: 'project', refSlug: 'x' });
-    expect(classifyPath('/privacy-policy')).toEqual({ pageType: 'legal' });
   });
 });
 

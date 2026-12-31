@@ -18,9 +18,6 @@ const lazyPages = {
   BlogPostPage: lazy(() => import('@/pages/BlogPostPage')),
   ContactPage: lazy(() => import('@/pages/ContactPage')),
   RequestSuccessPage: lazy(() => import('@/pages/RequestSuccessPage')),
-  PrivacyPolicyPage: lazy(() => import('@/pages/LegalPages').then((m) => ({ default: m.PrivacyPolicyPage }))),
-  CookiePolicyPage: lazy(() => import('@/pages/LegalPages').then((m) => ({ default: m.CookiePolicyPage }))),
-  TermsPage: lazy(() => import('@/pages/LegalPages').then((m) => ({ default: m.TermsPage }))),
 };
 
 export type PublicPages = { [K in keyof typeof lazyPages]: ComponentType };
@@ -56,9 +53,6 @@ export function buildRoutes(P: PublicPages): RouteObject[] {
         { path: 'blog', element: <P.BlogPage /> },
         { path: 'blog/:slug', element: <P.BlogPostPage /> },
         { path: 'contact', element: <P.ContactPage /> },
-        { path: 'privacy-policy', element: <P.PrivacyPolicyPage /> },
-        { path: 'cookie-policy', element: <P.CookiePolicyPage /> },
-        { path: 'terms', element: <P.TermsPage /> },
         { path: 'request-success', element: <P.RequestSuccessPage /> },
         { path: '404', element: <NotFoundPage /> },
         { path: '*', element: <NotFoundPage /> },

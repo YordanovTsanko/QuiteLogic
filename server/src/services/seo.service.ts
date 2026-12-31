@@ -83,27 +83,6 @@ export const STATIC_PAGES: Record<string, StaticPage> = {
     priority: 0.8,
     changefreq: 'yearly',
   },
-  '/privacy-policy': {
-    title: 'Политика за поверителност',
-    description: 'Как събираме, използваме и защитаваме личните данни на посетителите и клиентите.',
-    breadcrumb: 'Политика за поверителност',
-    priority: 0.2,
-    changefreq: 'yearly',
-  },
-  '/cookie-policy': {
-    title: 'Политика за бисквитки',
-    description: 'Какви бисквитки използва сайтът, за какво служат и как да управлявате своя избор.',
-    breadcrumb: 'Политика за бисквитки',
-    priority: 0.2,
-    changefreq: 'yearly',
-  },
-  '/terms': {
-    title: 'Общи условия',
-    description: 'Общи условия за използване на уебсайта.',
-    breadcrumb: 'Общи условия',
-    priority: 0.2,
-    changefreq: 'yearly',
-  },
   '/request-success': {
     title: 'Запитването е изпратено',
     description: 'Благодарим ви! Получихме запитването и ще се свържем с вас скоро.',

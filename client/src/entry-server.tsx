@@ -7,7 +7,6 @@ import AboutPage from '@/pages/AboutPage';
 import BlogPage from '@/pages/BlogPage';
 import BlogPostPage from '@/pages/BlogPostPage';
 import ContactPage from '@/pages/ContactPage';
-import { CookiePolicyPage, PrivacyPolicyPage, TermsPage } from '@/pages/LegalPages';
 import ProcessPage from '@/pages/ProcessPage';
 import ProjectDetailPage from '@/pages/ProjectDetailPage';
 import ProjectsPage from '@/pages/ProjectsPage';
@@ -35,9 +34,6 @@ const routes = buildRoutes({
   BlogPostPage,
   ContactPage,
   RequestSuccessPage,
-  PrivacyPolicyPage,
-  CookiePolicyPage,
-  TermsPage,
 });
 
 async function prefetchFor(qc: QueryClient, url: URL) {

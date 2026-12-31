@@ -64,11 +64,13 @@ export const mainNav: NavItem[] = [
   { label: 'Контакти', to: '/contact' },
 ];
 
-export const legalNav: NavItem[] = [
-  { label: 'Политика за поверителност', to: '/privacy-policy' },
-  { label: 'Политика за бисквитки', to: '/cookie-policy' },
-  { label: 'Общи условия', to: '/terms' },
-];
+/** Правните документи се изтеглят като PDF. Файловете се правят с `npm run legal`. */
+export const legalDocs = {
+  privacy: { label: 'Политика за поверителност', file: '/documents/politika-za-poveritelnost.pdf' },
+  cookies: { label: 'Политика за бисквитки', file: '/documents/politika-za-biskvitki.pdf' },
+  terms: { label: 'Общи условия', file: '/documents/obshti-usloviya.pdf' },
+} as const;
+export type LegalDocKey = keyof typeof legalDocs;
 
 export const processSteps = [
   {

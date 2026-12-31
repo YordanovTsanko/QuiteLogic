@@ -87,8 +87,9 @@ export function saveConsent(
   safeSet(STORAGE_KEY, JSON.stringify(state));
   if (!state.analytics) {
     safeRemove(VISITOR_KEY);
-    clearTrackingCookies();
+    clearCookies(/^(_ga|_gid|_gat)/);
   }
+  if (!state.marketing) clearCookies(/^(_gcl|_fbp|_fbc|__gads|__gpi)/);
   window.dispatchEvent(new CustomEvent<ConsentState>(EVENT, { detail: state }));
   return state;
 }
@@ -124,13 +125,13 @@ export function visitorId(consent: ConsentState | null): string | undefined {
   return id;
 }
 
-/** При оттегляне на съгласие изтриваме бисквитките на Google Analytics и Meta. */
-function clearTrackingCookies() {
+/** При отказ от категория изтриваме бисквитките ѝ (Google Analytics; Google Ads, AdSense и Meta). */
+function clearCookies(pattern: RegExp) {
   const names = document.cookie.split(';').map((c) => c.split('=')[0]?.trim() ?? '');
   const host = window.location.hostname;
   const domains = ['', host, `.${host}`, `.${host.split('.').slice(-2).join('.')}`];
   for (const name of names) {
-    if (/^(_ga|_gid|_gat|_gcl|_fbp|_fbc)/.test(name)) {
+    if (pattern.test(name)) {
       for (const d of domains) {
         document.cookie = `${name}=; Max-Age=0; path=/${d ? `; domain=${d}` : ''}`;
       }
